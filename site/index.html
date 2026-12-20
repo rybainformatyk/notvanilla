@@ -54,45 +54,25 @@
   <button class="motion" id="motion" type="button" data-other="Wznów ruch" hidden>Zatrzymaj ruch</button>
 </section>
 
-<div class="tiles" id="funkcje">
-  <section class="tile">
-    <h3>Wybierz, co dziś zmieniasz</h3>
-    <p>Tysiące modów z GameBanana, Nexus Mods i od innych graczy, w jednym oknie. Klikasz „Zainstaluj” i wracasz do grania.</p>
-    <img src="img/szukaj.webp" width="1440" height="900" loading="lazy" alt="Wyszukiwarka modów do GTA IV w NotVanilla">
-  </section>
-  <section class="tile switch">
-    <h3>Mody wyłączysz jednym kliknięciem</h3>
-    <p>Oryginalne pliki czekają w kopii, więc gra od razu wraca do czystej vanilli. Sprawdź tutaj.</p>
-    <div class="demo">
-      <label>Mody w Half-Life <input id="demo" type="checkbox" role="switch" checked></label>
-      <ul>
-        <li><code>models/v_shotgun.mdl</code> <span class="on">z moda</span><span class="off">oryginał</span></li>
-        <li><code>models/v_9mmhandgun.mdl</code> <span class="on">z moda</span><span class="off">oryginał</span></li>
-        <li><code>sound/weapons/sbarrel1.wav</code> <span class="on">z moda</span><span class="off">oryginał</span></li>
-        <li><code>sprites/640hud7.spr</code> <span>oryginał</span></li>
-        <li class="added"><code>maps/bunker.bsp</code> <span class="on">dodany</span></li>
-      </ul>
-    </div>
-  </section>
-  <section class="tile">
-    <h3>Program sam dokłada to, czego mod potrzebuje</h3>
-    <p>Nie musisz wiedzieć, co to loader ani gdzie wrzucić pliki. Tak wygląda instalacja nowych aut w GTA IV:</p>
-    <ol class="steps">
-      <li>Rozpoznaje, co jest w archiwum<code>vehicles.img, handling.asi</code></li>
-      <li>Pobiera Ultimate ASI Loader, bo mod go potrzebuje<code>dinput8.dll</code></li>
-      <li>Odkłada oryginalny plik gry do kopii<code>pc/models/cdimages/vehicles.img</code></li>
-      <li>Wrzuca mod na miejsce. Możesz grać.</li>
-    </ol>
-  </section>
-  <section class="tile">
-    <h3>Gra się sypie? Znajdź winnego</h3>
-    <p>Program czyta logi gry, sprawdza pliki i pomaga wskazać mod, przez który nie działa. Każdą zmianę możesz cofnąć.</p>
-    <img src="img/narzedzia.webp" width="1120" height="700" loading="lazy" alt="Narzędzia NotVanilla: Gra nie działa, Znajdź winny mod, Cofnij zmiany">
-  </section>
-  <section class="tile full" id="gry">
-    <h2>Masz którąś z tych gier?</h2>
-    <p>NotVanilla obsługuje 22 gry. Pod nazwą jest to, co sam do nich dołoży, jeśli mod tego wymaga.</p>
-    <ul class="games">
+<section class="show" id="funkcje">
+  <h2>Zobacz, jak to wygląda</h2>
+  <fieldset>
+    <legend>Ekran programu</legend>
+    <label><input type="radio" name="screen" value="find" checked>Szukaj</label>
+    <label><input type="radio" name="screen" value="play">Graj</label>
+    <label><input type="radio" name="screen" value="fix">Napraw</label>
+  </fieldset>
+  <div class="screens">
+    <figure class="find"><figcaption>Tysiące modów z GameBanana, Nexus Mods i od innych graczy w jednym oknie.</figcaption><img src="img/szukaj.webp" width="1440" height="900" loading="lazy" alt="Wyszukiwarka modów do GTA IV"></figure>
+    <figure class="play"><figcaption>Wybierasz okładkę, włączasz mody albo je wyłączasz i grasz.</figcaption><img src="img/graj.webp" width="1440" height="900" loading="lazy" alt="Ekran GTA IV z przyciskami Graj i Wyłącz mody"></figure>
+    <figure class="fix"><figcaption>Gra nie działa? Program czyta logi i pomaga znaleźć zepsuty mod.</figcaption><img src="img/narzedzia.webp" width="1440" height="900" loading="lazy" alt="Narzędzia: Gra nie działa, Znajdź winny mod, Cofnij zmiany"></figure>
+  </div>
+</section>
+
+<section class="owned" id="gry">
+  <h2>Masz którąś z tych gier?</h2>
+  <p>NotVanilla obsługuje 22 gry. Pod nazwą jest to, co sam do nich dołoży, jeśli mod tego wymaga.</p>
+  <ul class="games">
       <li><b>Half-Life</b>wystarczą same mody</li>
       <li><b>GTA III</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
       <li><b>GTA: Vice City</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
@@ -115,9 +95,8 @@
       <li><b>Hogwarts Legacy</b>wystarczą same mody</li>
       <li><b>S.T.A.L.K.E.R. 2</b>wystarczą same mody</li>
       <li><b>Mafia: The Old Country</b>wystarczą same mody</li>
-    </ul>
-  </section>
-</div>
+  </ul>
+</section>
 
 <section class="download" id="pobierz">
   <h2>Zagraj dziś po swojemu</h2>

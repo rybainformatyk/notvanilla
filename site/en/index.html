@@ -54,45 +54,25 @@
   <button class="motion" id="motion" type="button" data-other="Resume motion" hidden>Pause motion</button>
 </section>
 
-<div class="tiles" id="features">
-  <section class="tile">
-    <h3>Pick what you change today</h3>
-    <p>Thousands of mods from GameBanana, Nexus Mods and other players, in one window. Click Install and get back to playing.</p>
-    <img src="../img/search-en.webp" width="1440" height="900" loading="lazy" alt="Searching for GTA IV mods in NotVanilla">
-  </section>
-  <section class="tile switch">
-    <h3>Turn mods off with one click</h3>
-    <p>The original files wait in a backup, so the game goes straight back to plain vanilla. Try it here.</p>
-    <div class="demo">
-      <label>Mods in Half-Life <input id="demo" type="checkbox" role="switch" checked></label>
-      <ul>
-        <li><code>models/v_shotgun.mdl</code> <span class="on">from mod</span><span class="off">original</span></li>
-        <li><code>models/v_9mmhandgun.mdl</code> <span class="on">from mod</span><span class="off">original</span></li>
-        <li><code>sound/weapons/sbarrel1.wav</code> <span class="on">from mod</span><span class="off">original</span></li>
-        <li><code>sprites/640hud7.spr</code> <span>original</span></li>
-        <li class="added"><code>maps/bunker.bsp</code> <span class="on">added</span></li>
-      </ul>
-    </div>
-  </section>
-  <section class="tile">
-    <h3>It adds whatever the mod needs</h3>
-    <p>You do not need to know what a loader is or where the files go. This is how new cars get into GTA IV:</p>
-    <ol class="steps">
-      <li>Recognizes what is in the archive<code>vehicles.img, handling.asi</code></li>
-      <li>Downloads Ultimate ASI Loader, because the mod needs it<code>dinput8.dll</code></li>
-      <li>Puts the original game file into the backup<code>pc/models/cdimages/vehicles.img</code></li>
-      <li>Puts the mod in place. You can play.</li>
-    </ol>
-  </section>
-  <section class="tile">
-    <h3>Game crashing? Find the culprit</h3>
-    <p>The program reads the game’s logs, checks the files and helps point to the mod that breaks it. You can undo any change.</p>
-    <img src="../img/tools-en.webp" width="1120" height="700" loading="lazy" alt="NotVanilla tools: Game not working, Find the faulty mod, Undo changes">
-  </section>
-  <section class="tile full" id="games">
-    <h2>Do you own any of these?</h2>
-    <p>NotVanilla supports 22 games. Under each name is what it adds by itself when a mod needs it.</p>
-    <ul class="games">
+<section class="show" id="features">
+  <h2>See what it looks like</h2>
+  <fieldset>
+    <legend>Program screen</legend>
+    <label><input type="radio" name="screen" value="find" checked>Find</label>
+    <label><input type="radio" name="screen" value="play">Play</label>
+    <label><input type="radio" name="screen" value="fix">Fix</label>
+  </fieldset>
+  <div class="screens">
+    <figure class="find"><figcaption>Thousands of mods from GameBanana, Nexus Mods and other players in one window.</figcaption><img src="../img/search-en.webp" width="1440" height="900" loading="lazy" alt="Searching for GTA IV mods"></figure>
+    <figure class="play"><figcaption>Pick a cover, turn the mods on or off and play.</figcaption><img src="../img/play-en.webp" width="1440" height="900" loading="lazy" alt="GTA IV screen with the Play and Turn mods off buttons"></figure>
+    <figure class="fix"><figcaption>Game not working? The program reads the logs and helps find the broken mod.</figcaption><img src="../img/tools-en.webp" width="1440" height="900" loading="lazy" alt="Tools: Game not working, Find the faulty mod, Undo changes"></figure>
+  </div>
+</section>
+
+<section class="owned" id="games">
+  <h2>Do you own any of these?</h2>
+  <p>NotVanilla supports 22 games. Under each name is what it adds by itself when a mod needs it.</p>
+  <ul class="games">
       <li><b>Half-Life</b>no loader needed</li>
       <li><b>GTA III</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
       <li><b>GTA: Vice City</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
@@ -115,9 +95,8 @@
       <li><b>Hogwarts Legacy</b>no loader needed</li>
       <li><b>S.T.A.L.K.E.R. 2</b>no loader needed</li>
       <li><b>Mafia: The Old Country</b>no loader needed</li>
-    </ul>
-  </section>
-</div>
+  </ul>
+</section>
 
 <section class="download" id="download">
   <h2>Play it your way today</h2>
