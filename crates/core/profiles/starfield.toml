@@ -1,0 +1,68 @@
+id = "starfield"
+name = "Starfield"
+steam_app_id = 1716740
+gamebanana_id = 19063
+nexus = { domain = "starfield", id = 4187 }
+exe = ["Starfield.exe"]
+# Gra wczytuje SFSE tylko wtedy, gdy uruchamia ją jego program.
+launchers = ["sfse_loader.exe"]
+saves = ["{documents}/My Games/Starfield/Saves"]
+log_dirs = ["{documents}/My Games/Starfield/SFSE/Logs"]
+protected = [
+    "steam_api64.dll", "bink2w64.dll", "Data/Starfield.esm", "Data/BlueprintShips-Starfield.esm",
+    "Data/Constellation.esm", "Data/OldMars.esm", "Data/ShatteredSpace.esm", "Data/Starfield - *.ba2",
+]
+
+[plugins]
+file = "{local}/Starfield/Plugins.txt"
+dir = "Data"
+extensions = ["esp", "esm", "esl"]
+
+# Bez tych dwóch wpisów gra pomija pliki spoza swoich archiwów.
+[[settings]]
+file = "{documents}/My Games/Starfield/StarfieldCustom.ini"
+dir = "Data"
+section = "Archive"
+key = "bInvalidateOlderFiles"
+value = "1"
+
+[[settings]]
+file = "{documents}/My Games/Starfield/StarfieldCustom.ini"
+dir = "Data"
+section = "Archive"
+key = "sResourceDataDirsFinal"
+value = ""
+
+[layout]
+base = "Data"
+content_dirs = [
+    "meshes", "textures", "scripts", "sound", "music", "interface", "strings", "video", "sfse",
+    "materials", "geometries", "particles", "planetdata", "terrain", "shadersfx", "vis",
+]
+# Opisy instalatora innych menedżerów modów; gra z nich nie korzysta.
+skip = ["Data/fomod/**", "Data/meta.ini"]
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad", "bsa"]
+root_extensions = ["dll"]
+
+[layout.extensions]
+esp = "Data"
+esm = "Data"
+esl = "Data"
+ba2 = "Data"
+
+[[layout.frameworks]]
+dir = "Data/SFSE"
+file = "sfse_loader.exe"
+addon = "dodatek.sfse"
+note = "Ten mod wymaga SFSE, którego nie ma w grze."
+
+# Autorzy SFSE nie wydają go na GitHubie, więc pobiera się go z ich strony.
+[[addons]]
+id = "dodatek.sfse"
+name = "SFSE"
+file = "sfse_loader.exe"
+marker = "sfse_loader.exe"
+files = []
+page = "https://sfse.silverlock.org/"
+nexus_mod = 106
+no_copies = true

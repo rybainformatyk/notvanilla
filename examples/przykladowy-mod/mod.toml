@@ -1,0 +1,30 @@
+# Format paczki moda. Ten przykład instaluje tylko pliki tekstowe.
+schema = 1
+id = "przyklad.witaj"
+name = "Przykładowy mod"
+version = "1.0.0"
+authors = ["Twój nick"]
+description = "Pokazuje budowę paczki."
+license = "MIT"
+games = ["gta4", "gta5-legacy"]
+
+# Inne mody z sieci, które muszą być zainstalowane:
+# requires = [{ id = "autor.inny-mod", version = ">=1.2" }]
+# Mody, z którymi ten nie działa:
+# conflicts = ["autor.stary-mod"]
+
+# Cały folder trafia do głównego folderu gry.
+[[files]]
+from = "pliki"
+
+# Pojedynczy plik; config = true zachowuje zmiany gracza przy aktualizacji.
+[[files]]
+from = "witaj.ini"
+to = "scripts/witaj.ini"
+config = true
+
+# Składnik, którego nie wolno dołączać do paczki:
+# [[external]]
+# name = "Script Hook V"
+# file = "ScriptHookV.dll"
+# url = "http://www.dev-c.com/gtav/scripthookv/"

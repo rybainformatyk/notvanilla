@@ -1,0 +1,63 @@
+id = "rdr2"
+name = "Red Dead Redemption 2"
+steam_app_id = 1174180
+gamebanana_id = 6706
+nexus = { domain = "reddeadredemption2", id = 3024 }
+loader_addon = "dodatek.asi-loader"
+saves = ["{documents}/Rockstar Games/Red Dead Redemption 2/Profiles"]
+exe = ["RDR2.exe"]
+protected = ["PlayRDR2.exe", "*.rpf"]
+loaders = ["dinput8.dll", "version.dll"]
+code_dirs = ["scripts", "lml"]
+online_warning = "Red Dead Online z aktywnymi modami grozi banem. Przed grą online uruchom: nv off"
+
+[layout]
+# Folder z tym plikiem to mod dla Lenny's Mod Loader.
+mod_marker = "install.xml"
+marker_dir = "lml"
+content_dirs = ["lml", "scripts", "x64"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+root_extensions = ["asi", "dll", "ini"]
+
+[[layout.frameworks]]
+extensions = ["asi"]
+file = "ScriptHookRDR2.dll"
+addon = "dodatek.scripthookrdr2"
+note = "Wtyczki ASI zwykle wymagają Script Hook RDR2."
+
+[[layout.frameworks]]
+dir = "lml"
+file = "vfs.asi"
+addon = "dodatek.lml"
+note = "Ten mod wymaga Lenny's Mod Loader, którego nie ma w grze."
+
+[[addons]]
+id = "dodatek.asi-loader"
+name = "Ultimate ASI Loader"
+file = "dinput8.dll"
+marker = "dinput8.dll"
+files = [{ from = "dinput8.dll" }]
+github = "ThirteenAG/Ultimate-ASI-Loader"
+asset = "Ultimate-ASI-Loader-NoPDB_x64.zip"
+known = { tag = "v10.1.4", file = "Ultimate-ASI-Loader-NoPDB_x64.zip", size = 958931, sha256 = "d16e0fccf13b92c07baf41ef5b3394a085a03027f07186a1fc44085c574ca461" }
+page = "https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases"
+license = "MIT"
+
+# Autorzy tych dwóch programów udostępniają je tylko na swoich stronach.
+[[addons]]
+id = "dodatek.scripthookrdr2"
+name = "Script Hook RDR2"
+file = "ScriptHookRDR2.dll"
+marker = "ScriptHookRDR2.dll"
+files = [{ from = "ScriptHookRDR2.dll" }]
+page = "https://www.dev-c.com/rdr2/scripthookrdr2/"
+requires = ["dodatek.asi-loader"]
+
+[[addons]]
+id = "dodatek.lml"
+name = "Lenny's Mod Loader"
+file = "vfs.asi"
+marker = "vfs.asi"
+page = "https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/"
+requires = ["dodatek.scripthookrdr2"]

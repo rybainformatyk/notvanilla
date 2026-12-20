@@ -1,0 +1,145 @@
+id = "cyberpunk2077"
+name = "Cyberpunk 2077"
+steam_app_id = 1091500
+gamebanana_id = 8722
+nexus = { domain = "cyberpunk2077", id = 3333 }
+saves = ["{home}/Saved Games/CD Projekt Red/Cyberpunk 2077"]
+log_dirs = ["{game}/red4ext/logs", "{game}/r6/logs", "{game}/bin/x64/plugins/cyber_engine_tweaks"]
+exe = ["bin/x64/Cyberpunk2077.exe"]
+protected = ["archive/pc/content/**", "archive/pc/ep1/**"]
+loaders = ["bin/x64/version.dll", "bin/x64/winmm.dll"]
+code_dirs = ["red4ext/plugins", "r6/scripts", "bin/x64/plugins"]
+
+[layout]
+content_dirs = ["archive", "bin", "engine", "r6", "red4ext", "mods"]
+skip = ["r6/cache/**", "engine/config/platform/**"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[layout.extensions]
+archive = "archive/pc/mod"
+xl = "archive/pc/mod"
+reds = "r6/scripts"
+tweak = "r6/tweaks"
+yaml = "r6/tweaks"
+asi = "bin/x64/plugins"
+
+[[layout.frameworks]]
+dir = "red4ext/plugins"
+file = "red4ext/RED4ext.dll"
+addon = "dodatek.red4ext"
+note = "Ten mod wymaga RED4ext, którego nie ma w grze."
+
+[[layout.frameworks]]
+dir = "r6/scripts"
+file = "engine/tools/scc.exe"
+addon = "dodatek.redscript"
+note = "Ten mod wymaga redscript, którego nie ma w grze."
+
+[[layout.frameworks]]
+dir = "r6/tweaks"
+file = "red4ext/plugins/TweakXL/TweakXL.dll"
+addon = "dodatek.tweakxl"
+note = "Ten mod wymaga TweakXL, którego nie ma w grze."
+
+[[layout.frameworks]]
+dir = "bin/x64/plugins/cyber_engine_tweaks/mods"
+file = "bin/x64/plugins/cyber_engine_tweaks.asi"
+addon = "dodatek.cet"
+note = "Ten mod wymaga Cyber Engine Tweaks, którego nie ma w grze."
+
+[[layout.frameworks]]
+extensions = ["xl"]
+file = "red4ext/plugins/ArchiveXL/ArchiveXL.dll"
+addon = "dodatek.archivexl"
+note = "Ten mod wymaga ArchiveXL, którego nie ma w grze."
+
+[[layout.frameworks]]
+dir = "mods"
+file = "tools/redmod/bin/redMod.exe"
+note = "Ten mod wymaga darmowego dodatku REDmod. Zainstaluj go ze sklepu i włącz mody w launcherze."
+
+[[addons]]
+id = "dodatek.red4ext"
+name = "RED4ext"
+file = "red4ext/RED4ext.dll"
+marker = "red4ext/RED4ext.dll"
+files = [{ from = "bin", to = "bin" }, { from = "red4ext", to = "red4ext" }]
+github = "WopsS/RED4ext"
+asset = "red4ext-*.zip"
+asset_without = "symbols"
+known = { tag = "v1.32.3", file = "red4ext-1.32.3.zip", size = 570194, sha256 = "44cd672f640401f8b8af09266f87f30ccf22a4983bac1a4651aa3b88dbb29165" }
+page = "https://github.com/WopsS/RED4ext/releases"
+license = "MIT"
+nexus_mod = 2380
+
+[[addons]]
+id = "dodatek.redscript"
+name = "redscript"
+file = "engine/tools/scc.exe"
+marker = "engine/tools/scc.exe"
+files = [{ from = "engine", to = "engine" }, { from = "r6", to = "r6" }]
+github = "jac3km4/redscript"
+asset = "redscript-v*-windows.zip"
+known = { tag = "v1.0.5", file = "redscript-v1.0.5-windows.zip", size = 2092115, sha256 = "4392c00032e7ad283d7483e52a71ab3279fcfa3a7c57f455f770616fa83b2967" }
+page = "https://github.com/jac3km4/redscript/releases"
+license = "MIT"
+nexus_mod = 1511
+
+[[addons]]
+id = "dodatek.tweakxl"
+name = "TweakXL"
+file = "red4ext/plugins/TweakXL/TweakXL.dll"
+marker = "red4ext/plugins/TweakXL/TweakXL.dll"
+files = [{ from = "red4ext", to = "red4ext" }]
+github = "psiberx/cp2077-tweak-xl"
+asset = "TweakXL-*.zip"
+asset_without = "pdb"
+known = { tag = "v1.13.1", file = "TweakXL-1.13.1.zip", size = 1070688, sha256 = "6cc513896d450f8281a18f20ca12139dc76800808bcd980146d2fac2d432a1cd" }
+page = "https://github.com/psiberx/cp2077-tweak-xl/releases"
+license = "MIT"
+nexus_mod = 4197
+requires = ["dodatek.red4ext", "dodatek.redscript"]
+
+[[addons]]
+id = "dodatek.archivexl"
+name = "ArchiveXL"
+file = "red4ext/plugins/ArchiveXL/ArchiveXL.dll"
+marker = "red4ext/plugins/ArchiveXL/ArchiveXL.dll"
+files = [{ from = "r6", to = "r6" }, { from = "red4ext", to = "red4ext" }]
+github = "psiberx/cp2077-archive-xl"
+asset = "ArchiveXL-*.zip"
+asset_without = "pdb"
+known = { tag = "v1.29.2", file = "ArchiveXL-1.29.2.zip", size = 1080727, sha256 = "b0d5d49a736d4cb1c74edb6425300d25bace035ebceb0d67aab10f910ad49fa2" }
+page = "https://github.com/psiberx/cp2077-archive-xl/releases"
+license = "MIT"
+nexus_mod = 4198
+requires = ["dodatek.red4ext", "dodatek.redscript"]
+
+[[addons]]
+id = "dodatek.codeware"
+name = "Codeware"
+file = "red4ext/plugins/Codeware/Codeware.dll"
+marker = "red4ext/plugins/Codeware/Codeware.dll"
+files = [{ from = "red4ext", to = "red4ext" }]
+github = "psiberx/cp2077-codeware"
+asset = "Codeware-*.zip"
+asset_without = "pdb"
+known = { tag = "v1.22.3", file = "Codeware-1.22.3.zip", size = 2888785, sha256 = "1eb345f4df71ce5b25d83f57b5ebb0da53a451f4d2d4d2013de369cc262e837a" }
+page = "https://github.com/psiberx/cp2077-codeware/releases"
+license = "MIT"
+nexus_mod = 7780
+requires = ["dodatek.red4ext", "dodatek.redscript"]
+
+[[addons]]
+id = "dodatek.cet"
+name = "Cyber Engine Tweaks"
+file = "bin/x64/plugins/cyber_engine_tweaks.asi"
+marker = "bin/x64/plugins/cyber_engine_tweaks.asi"
+files = [{ from = "bin", to = "bin" }]
+github = "maximegmd/CyberEngineTweaks"
+asset = "cet_*.zip"
+known = { tag = "v1.39.2", file = "cet_1_39_2.zip", size = 34916825, sha256 = "0c2de43a02221e77c5ba80b07cd016ec42d9c59f5e4fdb21b391b03a777fb471" }
+page = "https://github.com/maximegmd/CyberEngineTweaks/releases"
+license = "MIT"
+nexus_mod = 107

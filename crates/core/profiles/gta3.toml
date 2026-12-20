@@ -1,0 +1,75 @@
+id = "gta3"
+name = "Grand Theft Auto III"
+steam_app_id = 12100
+gamebanana_id = 1445
+nexus = { domain = "gta3", id = 792 }
+loader_addon = "dodatek.asi-loader"
+saves = ["{documents}/GTA3 User Files"]
+exe = ["gta3.exe"]
+loaders = ["dinput8.dll", "d3d8.dll"]
+code_dirs = ["scripts", "plugins", "cleo"]
+
+[layout]
+content_dirs = ["data", "models", "audio", "anim", "text", "movies", "cleo", "scripts", "plugins", "modloader", "skins", "txd"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+root_extensions = ["asi", "dll", "ini"]
+
+[layout.extensions]
+cs = "cleo"
+fxt = "cleo/cleo_text"
+bmp = "skins"
+
+# Modele i tekstury leżą w archiwach IMG, więc podmienia je Mod Loader.
+[layout.own_folder]
+dir = "modloader"
+extensions = ["dff", "txd", "col", "ifp", "ipl", "ide"]
+
+[[layout.frameworks]]
+dir = "modloader"
+file = "modloader.asi"
+addon = "dodatek.modloader"
+note = "Modele i tekstury wczytuje Mod Loader, którego nie ma w grze."
+
+[[layout.frameworks]]
+dir = "cleo"
+file = "III.CLEO.asi"
+addon = "dodatek.cleo"
+note = "Skrypty CLEO wymagają biblioteki CLEO, której nie ma w grze."
+
+[[addons]]
+id = "dodatek.asi-loader"
+name = "Ultimate ASI Loader"
+file = "dinput8.dll"
+marker = "dinput8.dll"
+files = [{ from = "dinput8.dll" }]
+github = "ThirteenAG/Ultimate-ASI-Loader"
+asset = "Ultimate-ASI-Loader-NoPDB.zip"
+known = { tag = "v10.1.4", file = "Ultimate-ASI-Loader-NoPDB.zip", size = 1156286, sha256 = "3b4b3a491ae0a55cb9c2a4ad0106dc4126368a7efb2e02d39d4f7119fd129a0a" }
+page = "https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases"
+license = "MIT"
+
+[[addons]]
+id = "dodatek.modloader"
+name = "Mod Loader"
+file = "modloader.asi"
+marker = "modloader.asi"
+files = [{ from = "modloader.asi" }, { from = "modloader", to = "modloader" }]
+github = "thelink2012/modloader"
+asset = "modloader.zip"
+known = { tag = "v0.3.10", file = "modloader.zip", size = 2691555, sha256 = "3bb0e3d656a55d8c0a7ce98876033e2b9b672e8b7b5596f8044ccaa8f38dc403" }
+page = "https://github.com/thelink2012/modloader/releases"
+license = "MIT"
+requires = ["dodatek.asi-loader"]
+
+[[addons]]
+id = "dodatek.cleo"
+name = "CLEO"
+file = "III.CLEO.asi"
+marker = "III.CLEO.asi"
+files = [{ from = "III.CLEO.asi" }, { from = "CLEO", to = "cleo" }]
+github = "cleolibrary/III.VC.CLEO"
+asset = "III.CLEO-v*.zip"
+known = { tag = "v2.2.0", file = "III.CLEO-v2.2.0.zip", size = 407656, sha256 = "d2a208b9eb13a78a7299a3b92908d63664fa237c34fefb0870798a87e50cbe58" }
+page = "https://github.com/cleolibrary/III.VC.CLEO/releases"
+requires = ["dodatek.asi-loader"]

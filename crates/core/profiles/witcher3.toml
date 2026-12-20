@@ -1,0 +1,41 @@
+id = "witcher3"
+name = "The Witcher 3: Wild Hunt"
+steam_app_id = 292030
+nexus = { domain = "witcher3", id = 952 }
+exe = ["bin/x64_dx12/witcher3.exe", "bin/x64/witcher3.exe"]
+saves = ["{documents}/The Witcher 3/gamesaves"]
+protected = ["content/content*/bundles/**", "content/metadata.store"]
+code_dirs = ["mods"]
+
+# Wersja 4.x pokazuje menu moda tylko wtedy, gdy jest na obu listach. Remastered (5.x) ich nie ma.
+[plugins]
+file = "{game}/bin/config/r4game/user_config_matrix/pc/dx11filelist.txt"
+also = ["{game}/bin/config/r4game/user_config_matrix/pc/dx12filelist.txt"]
+line = "{};"
+dir = "bin/config/r4game/user_config_matrix/pc"
+extensions = ["xml"]
+
+[layout]
+content_dirs = ["mods", "dlc", "bin"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+# Mody leżą w archiwach z folderem mods albo bez niego.
+[[layout.mod_folders]]
+prefix = "mod"
+contains = "content"
+dir = "mods"
+
+[[layout.mod_folders]]
+prefix = "dlc"
+contains = "content"
+dir = "dlc"
+
+[[layout.frameworks]]
+dir = "mods"
+note = "Wersja Remastered (5.x) może nie wczytać modów sprzed września 2026. Sprawdź w opisie moda, czy ją obsługuje."
+
+[[layout.frameworks]]
+dir = "mods"
+extensions = ["ws"]
+note = "Ten mod zmienia skrypty gry. Gdy dwa mody zmieniają ten sam skrypt, trzeba je połączyć programem Script Merger."

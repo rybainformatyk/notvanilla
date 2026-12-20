@@ -1,0 +1,57 @@
+id = "re4"
+name = "Resident Evil 4"
+steam_app_id = 2050650
+gamebanana_id = 18219
+nexus = { domain = "residentevil42023", id = 5195 }
+exe = ["re4.exe"]
+protected = ["*.pak"]
+loaders = ["dinput8.dll"]
+code_dirs = ["reframework/autorun", "reframework/plugins"]
+
+# Bez tego REFramework nie podmienia plików gry na te z folderu natives.
+[[settings]]
+file = "{game}/re2_fw_config.txt"
+dir = "natives"
+key = "LooseFileLoader_Enabled"
+value = "true"
+
+[layout]
+content_dirs = ["natives", "reframework"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[layout.folders]
+autorun = "reframework/autorun"
+
+[layout.extensions]
+lua = "reframework/autorun"
+
+[[layout.frameworks]]
+dir = "natives"
+file = "dinput8.dll"
+addon = "dodatek.reframework"
+note = "Ten mod wymaga REFramework, którego nie ma w grze."
+
+[[layout.frameworks]]
+dir = "reframework"
+file = "dinput8.dll"
+addon = "dodatek.reframework"
+note = "Ten mod wymaga REFramework, którego nie ma w grze."
+
+# Bez bibliotek do gogli VR, które autor każe dodawać osobno.
+[[addons]]
+id = "dodatek.reframework"
+name = "REFramework"
+file = "dinput8.dll"
+marker = "dinput8.dll"
+files = [
+    { from = "dinput8.dll" },
+    # Wspólne skrypty, z których korzystają mody.
+    { from = "reframework/autorun/utility", to = "reframework/autorun/utility" },
+]
+github = "praydog/REFramework"
+asset = "RE4.zip"
+known = { tag = "v1.5.9.1", file = "RE4.zip", size = 5275873, sha256 = "a108b5cd55c2c5cd4e371defffe9b8a96afac5069eae955cddbf541fffff4db8" }
+page = "https://github.com/praydog/REFramework/releases"
+license = "MIT"
+nexus_mod = 12

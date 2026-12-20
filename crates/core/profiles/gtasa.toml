@@ -1,0 +1,79 @@
+id = "gtasa"
+name = "Grand Theft Auto: San Andreas"
+steam_app_id = 12120
+gamebanana_id = 935
+nexus = { domain = "gtasanandreas", id = 955 }
+loader_addon = "dodatek.asi-loader"
+saves = ["{documents}/GTA San Andreas User Files"]
+exe = ["gta_sa.exe", "gta-sa.exe"]
+# vorbisFile.dll jest częścią gry; o loaderze ASI świadczy dopiero vorbisHooked.dll.
+loaders = ["dinput8.dll", "vorbisHooked.dll"]
+code_dirs = ["scripts", "plugins", "cleo", "modloader"]
+
+[layout]
+content_dirs = ["data", "models", "audio", "anim", "text", "movies", "cleo", "scripts", "plugins", "modloader", "SAMPFUNCS"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+root_extensions = ["asi", "dll", "ini"]
+
+[layout.extensions]
+cs = "cleo"
+fxt = "cleo/cleo_text"
+
+
+# Modele i tekstury leżą w archiwach IMG, więc podmienia je Mod Loader.
+[layout.own_folder]
+dir = "modloader"
+extensions = ["dff", "txd", "col", "ifp", "ipl", "ide"]
+
+[[layout.frameworks]]
+dir = "modloader"
+file = "modloader.asi"
+addon = "dodatek.modloader"
+note = "Modele i tekstury wczytuje Mod Loader, którego nie ma w grze."
+
+[[layout.frameworks]]
+dir = "cleo"
+file = "CLEO.asi"
+addon = "dodatek.cleo"
+note = "Skrypty CLEO wymagają biblioteki CLEO, której nie ma w grze."
+
+[[addons]]
+id = "dodatek.asi-loader"
+name = "Ultimate ASI Loader"
+file = "dinput8.dll"
+marker = "dinput8.dll"
+files = [{ from = "dinput8.dll" }]
+github = "ThirteenAG/Ultimate-ASI-Loader"
+asset = "Ultimate-ASI-Loader-NoPDB.zip"
+known = { tag = "v10.1.4", file = "Ultimate-ASI-Loader-NoPDB.zip", size = 1156286, sha256 = "3b4b3a491ae0a55cb9c2a4ad0106dc4126368a7efb2e02d39d4f7119fd129a0a" }
+page = "https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases"
+license = "MIT"
+
+[[addons]]
+id = "dodatek.modloader"
+name = "Mod Loader"
+file = "modloader.asi"
+marker = "modloader.asi"
+files = [{ from = "modloader.asi" }, { from = "modloader", to = "modloader" }]
+github = "thelink2012/modloader"
+asset = "modloader.zip"
+known = { tag = "v0.3.10", file = "modloader.zip", size = 2691555, sha256 = "3bb0e3d656a55d8c0a7ce98876033e2b9b672e8b7b5596f8044ccaa8f38dc403" }
+page = "https://github.com/thelink2012/modloader/releases"
+license = "MIT"
+requires = ["dodatek.asi-loader"]
+
+[[addons]]
+id = "dodatek.cleo"
+name = "CLEO 5"
+file = "CLEO.asi"
+marker = "CLEO.asi"
+files = [{ from = "CLEO.asi" }, { from = "bass.dll" }, { from = "cleo", to = "cleo" }]
+github = "cleolibrary/CLEO5"
+asset = "SA.CLEO-v*.zip"
+# Wersje z dołączonym loaderem dublowałyby Ultimate ASI Loader.
+asset_without = "Loader"
+known = { tag = "v5.5.1", file = "SA.CLEO-v5.5.1.zip", size = 1728628, sha256 = "3ccf9eba2d5af5c70fe79b4f338988e394fbd370630ba16b6402b33716c150f4" }
+page = "https://github.com/cleolibrary/CLEO5/releases"
+license = "MIT"
+requires = ["dodatek.asi-loader"]

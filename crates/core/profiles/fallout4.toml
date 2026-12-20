@@ -1,0 +1,68 @@
+id = "fallout4"
+name = "Fallout 4"
+steam_app_id = 377160
+gamebanana_id = 5518
+nexus = { domain = "fallout4", id = 1151 }
+exe = ["Fallout4.exe"]
+# Gra wczytuje F4SE tylko wtedy, gdy uruchamia ją jego program.
+launchers = ["f4se_loader.exe"]
+saves = ["{documents}/My Games/Fallout4/Saves"]
+log_dirs = ["{documents}/My Games/Fallout4/F4SE"]
+protected = [
+    "Fallout4Launcher.exe", "steam_api64.dll", "bink2w64.dll",
+    "Data/Fallout4.esm", "Data/DLC*.esm", "Data/Fallout4 - *.ba2", "Data/DLC*.ba2",
+]
+
+[plugins]
+file = "{local}/Fallout4/plugins.txt"
+dir = "Data"
+extensions = ["esp", "esm", "esl"]
+
+# Bez tych dwóch wpisów gra pomija pliki spoza swoich archiwów.
+[[settings]]
+file = "{documents}/My Games/Fallout4/Fallout4Custom.ini"
+dir = "Data"
+section = "Archive"
+key = "bInvalidateOlderFiles"
+value = "1"
+
+[[settings]]
+file = "{documents}/My Games/Fallout4/Fallout4Custom.ini"
+dir = "Data"
+section = "Archive"
+key = "sResourceDataDirsFinal"
+value = ""
+
+[layout]
+base = "Data"
+content_dirs = [
+    "meshes", "textures", "scripts", "sound", "music", "interface", "strings", "video",
+    "f4se", "materials", "tools", "vis", "mcm", "aaf", "programs", "lodsettings",
+]
+# Opisy instalatora innych menedżerów modów; gra z nich nie korzysta.
+skip = ["Data/fomod/**", "Data/meta.ini"]
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad", "bsa"]
+root_extensions = ["dll"]
+
+[layout.extensions]
+esp = "Data"
+esm = "Data"
+esl = "Data"
+ba2 = "Data"
+
+[[layout.frameworks]]
+dir = "Data/F4SE"
+file = "f4se_loader.exe"
+addon = "dodatek.f4se"
+note = "Ten mod wymaga F4SE, którego nie ma w grze."
+
+# Autorzy F4SE nie wydają go na GitHubie, więc pobiera się go z ich strony.
+[[addons]]
+id = "dodatek.f4se"
+name = "F4SE"
+file = "f4se_loader.exe"
+marker = "f4se_loader.exe"
+files = []
+page = "https://f4se.silverlock.org/"
+nexus_mod = 42147
+no_copies = true

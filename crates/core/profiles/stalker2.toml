@@ -1,0 +1,20 @@
+id = "stalker2"
+name = "S.T.A.L.K.E.R. 2"
+steam_app_id = 1643320
+nexus = { domain = "stalker2heartofchornobyl", id = 6944 }
+exe = ["Stalker2/Binaries/Win64/Stalker2-Win64-Shipping.exe"]
+saves = ["{local}/Stalker2/Saved/Steam/SaveGames"]
+protected = ["Stalker2/Content/Paks/*"]
+
+[layout]
+content_dirs = ["Stalker2"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[layout.folders]
+"~mods" = "Stalker2/Content/Paks/~mods"
+
+[layout.extensions]
+pak = "Stalker2/Content/Paks/~mods"
+ucas = "Stalker2/Content/Paks/~mods"
+utoc = "Stalker2/Content/Paks/~mods"

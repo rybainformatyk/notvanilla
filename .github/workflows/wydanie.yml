@@ -1,0 +1,116 @@
+# Buduje programy i instalatory. Tag vX.Y.Z publikuje je jako wydanie.
+name: wydanie
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  buduj:
+    # Prywatna kopia repozytorium nie zużywa minut na budowanie.
+    if: ${{ !github.event.repository.private }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: windows-2025, nazwa: windows }
+          # Starszy system, żeby program działał też na starszych dystrybucjach.
+          - { system: ubuntu-22.04, nazwa: linux }
+    runs-on: ${{ matrix.system }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Biblioteki systemowe
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev xvfb libgl1-mesa-dri
+      - name: Testy
+        run: |
+          cargo test --locked --workspace --exclude modnet-gui
+          cargo test --locked -p modnet-gui --lib
+      - name: Programy
+        run: cargo build --release --locked -p modnet -p modnet-gui
+      - name: Wersja i licencje
+        run: |
+          version=$(cargo metadata --format-version 1 --no-deps --locked |
+            python -c 'import json, sys; print(json.load(sys.stdin)["packages"][0]["version"])')
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Tag $GITHUB_REF_NAME nie pasuje do wersji $version"; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          python packaging/licencje.py wydanie/LICENCJE.txt
+
+      - name: Instalator Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DVersion=$env:VERSION" "/DBin=$PWD\target\release" packaging\windows.iss
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Próba instalatora Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem wydanie\*.exe).FullName
+          $code = (Start-Process $setup '/VERYSILENT /CURRENTUSER /NORESTART' -Wait -PassThru).ExitCode
+          if ($code) { throw "instalator: $code" }
+          $app = "$env:LOCALAPPDATA\Programs\NotVanilla"
+          & "$app\nv.exe" --version
+          if ($LASTEXITCODE) { exit 1 }
+          foreach ($file in "$app\notvanilla.exe", "$([Environment]::GetFolderPath('Programs'))\NotVanilla.lnk") {
+            if (-not (Test-Path $file)) { throw "brak $file" }
+          }
+          Start-Process "$app\unins000.exe" '/VERYSILENT /NORESTART' -Wait
+          for ($i = 0; (Test-Path "$app\nv.exe") -and $i -lt 30; $i++) { Start-Sleep 1 }
+          if (Test-Path "$app\nv.exe") { throw 'program nie został usunięty' }
+
+      - name: Instalatory Linux
+        if: runner.os == 'Linux'
+        run: bash packaging/linux.sh "$VERSION" target/release
+      - name: Próba instalatorów Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./wydanie/*.deb
+          nv --version
+          # Program ma działać, dopóki go nie zatrzymamy (kod 124).
+          code=0; timeout 15 xvfb-run -a notvanilla || code=$?
+          [[ $code == 124 ]]
+          sudo apt-get remove -y notvanilla
+          [[ ! -e /usr/bin/notvanilla ]]
+          tar -xzf wydanie/*.tar.gz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP"/NotVanilla-*/install.sh
+          "$HOME/.local/bin/nv" --version
+          "$RUNNER_TEMP"/NotVanilla-*/install.sh --uninstall
+          [[ ! -e "$HOME/.local/bin/notvanilla" ]]
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.nazwa }}
+          path: |
+            wydanie/NotVanilla-*
+          if-no-files-found: error
+
+  opublikuj:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: buduj
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: pliki
+          merge-multiple: true
+      - run: |
+          (cd pliki && sha256sum NotVanilla-* > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" pliki/* --verify-tag \
+            --title "NotVanilla ${GITHUB_REF_NAME#v}" --notes-file docs/wydanie.md
+        env:
+          GH_TOKEN: ${{ github.token }}

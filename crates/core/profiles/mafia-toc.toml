@@ -1,0 +1,19 @@
+id = "mafia-toc"
+name = "Mafia: The Old Country"
+steam_app_id = 1941540
+nexus = { domain = "mafiatheoldcountry", id = 8026 }
+exe = ["MafiaTheOldCountry/Binaries/Win64/MafiaTheOldCountry.exe"]
+protected = ["MafiaTheOldCountry/Content/Paks/*"]
+
+[layout]
+content_dirs = ["MafiaTheOldCountry"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[layout.folders]
+"~mods" = "MafiaTheOldCountry/Content/Paks/~mods"
+
+[layout.extensions]
+pak = "MafiaTheOldCountry/Content/Paks/~mods"
+ucas = "MafiaTheOldCountry/Content/Paks/~mods"
+utoc = "MafiaTheOldCountry/Content/Paks/~mods"

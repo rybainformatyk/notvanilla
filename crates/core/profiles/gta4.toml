@@ -1,0 +1,74 @@
+id = "gta4"
+name = "Grand Theft Auto IV"
+steam_app_id = 12210
+gamebanana_id = 1561
+nexus = { domain = "gta4", id = 253 }
+loader_addon = "dodatek.asi-loader"
+# W wydaniu Complete Edition gra leży w podfolderze GTAIV.
+subdirs = ["GTAIV"]
+saves = ["{documents}/Rockstar Games/GTA IV/Profiles", "{documents}/Rockstar Games/GTA IV/savegames", "{local}/Rockstar Games/GTA IV/savegames"]
+exe = ["GTAIV.exe"]
+protected = ["PlayGTAIV.exe", "LaunchGTAIV.exe"]
+loaders = ["dinput8.dll", "dsound.dll", "xlive.dll"]
+code_dirs = ["scripts", "plugins"]
+
+[layout]
+content_dirs = ["scripts", "plugins", "common", "pc", "TBoGT", "TLAD", "movies", "update"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+root_extensions = ["asi", "dll", "ini"]
+# Modele, tekstury i kolizje leżą w archiwach IMG.
+archive_extensions = ["wft", "wtd", "wdr", "wdd", "wbd", "wbn", "cut"]
+
+[layout.extensions]
+cs = "scripts"
+vb = "scripts"
+
+[[layout.frameworks]]
+dir = "scripts"
+extensions = ["cs", "vb", "dll"]
+file = "ScriptHookDotNet.asi"
+addon = "dodatek.scripthookdotnet"
+note = "Skrypty .NET wymagają ScriptHookDotNet, którego nie ma w grze."
+
+[[addons]]
+id = "dodatek.asi-loader"
+name = "Ultimate ASI Loader"
+file = "dinput8.dll"
+marker = "dinput8.dll"
+files = [{ from = "dinput8.dll" }]
+github = "ThirteenAG/Ultimate-ASI-Loader"
+asset = "Ultimate-ASI-Loader-NoPDB.zip"
+known = { tag = "v10.1.4", file = "Ultimate-ASI-Loader-NoPDB.zip", size = 1156286, sha256 = "3b4b3a491ae0a55cb9c2a4ad0106dc4126368a7efb2e02d39d4f7119fd129a0a" }
+page = "https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases"
+license = "MIT"
+
+# Mody ASI wołające funkcje gry; w Complete Edition potrzebna jest do nich poprawka.
+[[imports]]
+library = "ScriptHook.dll"
+addon = "dodatek.scripthook"
+
+[[addons]]
+id = "dodatek.scripthook"
+name = "Script Hook z poprawką Complete Edition"
+file = "aCompleteEditionHook.asi"
+marker = "aCompleteEditionHook.asi"
+files = [{ from = "ScriptHook.dll" }, { from = "aCompleteEditionHook.asi" }]
+github = "Tomasak/gta4_scripthookdotnet"
+asset = "scripthookdotnet_v*.zip"
+known = { tag = "release", file = "scripthookdotnet_v1.7.1.8.zip", size = 473502, sha256 = "5669e4423f93bedfb0ae34579e922213775b46bbee4db6adc953cb53e7ad9058" }
+page = "https://github.com/Tomasak/gta4_scripthookdotnet/releases"
+requires = ["dodatek.asi-loader"]
+
+[[addons]]
+id = "dodatek.scripthookdotnet"
+name = "ScriptHookDotNet"
+file = "ScriptHookDotNet.asi"
+marker = "ScriptHookDotNet.asi"
+files = [{ from = "ScriptHookDotNet.asi" }]
+github = "Tomasak/gta4_scripthookdotnet"
+asset = "scripthookdotnet_v*.zip"
+known = { tag = "release", file = "scripthookdotnet_v1.7.1.8.zip", size = 473502, sha256 = "5669e4423f93bedfb0ae34579e922213775b46bbee4db6adc953cb53e7ad9058" }
+page = "https://github.com/Tomasak/gta4_scripthookdotnet/releases"
+license = "MIT"
+requires = ["dodatek.scripthook"]

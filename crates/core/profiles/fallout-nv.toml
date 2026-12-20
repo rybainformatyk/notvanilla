@@ -1,0 +1,71 @@
+id = "fallout-nv"
+name = "Fallout: New Vegas"
+steam_app_id = 22380
+gamebanana_id = 3824
+nexus = { domain = "newvegas", id = 130 }
+exe = ["FalloutNV.exe"]
+# Gra wczytuje xNVSE tylko wtedy, gdy uruchamia ją jego program.
+launchers = ["nvse_loader.exe"]
+saves = ["{documents}/My Games/FalloutNV/Saves"]
+protected = [
+    "FalloutNVLauncher.exe", "steam_api.dll", "binkw32.dll",
+    "Data/FalloutNV.esm", "Data/DeadMoney.esm", "Data/HonestHearts.esm", "Data/OldWorldBlues.esm",
+    "Data/LonesomeRoad.esm", "Data/GunRunnersArsenal.esm", "Data/Fallout - *.bsa",
+]
+
+# Ta gra nie oznacza włączonych wtyczek gwiazdką; wczytuje wszystkie z listy.
+[plugins]
+file = "{local}/FalloutNV/plugins.txt"
+line = "{}"
+dir = "Data"
+extensions = ["esp", "esm"]
+
+# Bez tego gra pomija modele i tekstury spoza swoich archiwów.
+[[settings]]
+file = "{documents}/My Games/FalloutNV/Fallout.ini"
+dir = "Data"
+section = "Archive"
+key = "bInvalidateOlderFiles"
+value = "1"
+existing = true
+
+[layout]
+base = "Data"
+content_dirs = [
+    "meshes", "textures", "sound", "music", "menus", "video", "nvse", "shaders", "lodsettings",
+    "config", "scripts",
+]
+# Opisy instalatora innych menedżerów modów; gra z nich nie korzysta.
+skip = ["Data/fomod/**", "Data/meta.ini"]
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad", "ba2", "esl"]
+root_extensions = ["dll"]
+
+[layout.extensions]
+esp = "Data"
+esm = "Data"
+bsa = "Data"
+
+[[layout.frameworks]]
+dir = "Data/NVSE"
+file = "nvse_loader.exe"
+addon = "dodatek.xnvse"
+note = "Ten mod wymaga xNVSE, którego nie ma w grze."
+
+# Autorzy nie podali licencji, więc pobieramy go tylko od nich.
+[[addons]]
+id = "dodatek.xnvse"
+name = "xNVSE"
+file = "nvse_loader.exe"
+marker = "nvse_loader.exe"
+files = [
+    { from = "nvse_loader.exe" },
+    { from = "nvse_1_4.dll" },
+    { from = "nvse_steam_loader.dll" },
+    { from = "Data", to = "Data" },
+]
+github = "xNVSE/NVSE"
+asset = "nvse_*.7z"
+known = { tag = "6.4.9", file = "nvse_6_4_9.7z", size = 5326524, sha256 = "81fb0638f87b2c822270e37cf2ca118d39e2425f13028f9173b172c5fdb2eb88" }
+page = "https://github.com/xNVSE/NVSE/releases"
+nexus_mod = 67883
+no_copies = true

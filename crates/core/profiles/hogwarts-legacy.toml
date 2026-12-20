@@ -1,0 +1,21 @@
+id = "hogwarts-legacy"
+name = "Hogwarts Legacy"
+steam_app_id = 990080
+gamebanana_id = 17965
+nexus = { domain = "hogwartslegacy", id = 5113 }
+exe = ["Phoenix/Binaries/Win64/HogwartsLegacy.exe"]
+saves = ["{local}/Hogwarts Legacy/Saved/SaveGames"]
+protected = ["Phoenix/Content/Paks/*"]
+
+[layout]
+content_dirs = ["Phoenix"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[layout.folders]
+"~mods" = "Phoenix/Content/Paks/~mods"
+
+[layout.extensions]
+pak = "Phoenix/Content/Paks/~mods"
+ucas = "Phoenix/Content/Paks/~mods"
+utoc = "Phoenix/Content/Paks/~mods"

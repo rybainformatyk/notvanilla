@@ -1,0 +1,57 @@
+id = "half-life"
+name = "Half-Life"
+steam_app_id = 70
+gamebanana_id = 34
+# hl_linux to wersja natywna, hl.exe działa na Windows i przez Proton.
+nexus = { domain = "halflife", id = 1396 }
+saves = ["{game}/valve/SAVE"]
+exe = ["hl_linux", "hl.exe"]
+# Silnik i pliki Steam zostają nietknięte. Biblioteki samej gry (valve/dlls) można podmieniać.
+protected = [
+    "hl.sh", "*.exe", "*.dll", "*.so", "*.so.*", "*.asi",
+    "platform/**", "redist/**",
+    "valve/liblist.gam", "valve/steam.inf", "valve/steam_appid.txt",
+]
+code_dirs = ["valve/addons"]
+online_warning = "Serwery mogą wyrzucać za zmienione pliki, a podmienione biblioteki grożą banem VAC. Przed grą online uruchom: nv off"
+
+# Zasady, według których kreator rozpoznaje zwykłe mody z internetu.
+[layout]
+base = "valve"
+# Folder z tym plikiem jest osobnym modem, uruchamianym przez -game.
+mod_marker = "liblist.gam"
+content_dirs = [
+    "addons", "cl_dlls", "dlls", "events", "gfx", "logos", "maps", "media",
+    "models", "overviews", "resource", "scripts", "sound", "sprites",
+]
+# Inne gry na tym samym silniku.
+foreign_dirs = [
+    "cstrike", "cstrike_hd", "cstrike_addon", "czero", "czero_hd", "czero_addon",
+    "gearbox", "gearbox_hd", "gearbox_addon", "bshift", "bshift_hd", "bshift_addon",
+    "tfc", "tfc_addon", "dmc", "dmc_addon", "dod", "dod_addon", "ricochet", "ricochet_addon",
+]
+# Ustawienia i zapisy gracza nie należą do moda.
+skip = ["valve/config.cfg", "valve/custom.hpk", "valve/save/**"]
+# Formaty silnika Source, czyli Half-Life 2 i nowszych.
+reject_extensions = ["vmt", "vtf", "vpk"]
+# Pliki źródłowe map i modeli, niepotrzebne do gry.
+source_extensions = ["map", "rmf", "jmf", "bcp", "smd", "qc"]
+player_models = "valve/models/player"
+skybox = "valve/gfx/env"
+
+# Foldery, które gra nakłada na valve.
+[[layout.overlays]]
+dir = "valve_hd"
+shadow_note = "Część plików moda ma też wersję HD, która ma pierwszeństwo. Jeśli moda nie widać, wyłącz w opcjach gry modele HD."
+
+[[layout.overlays]]
+dir = "valve_addon"
+use_note = "Mod używa folderu valve_addon. Jeśli go nie widać, włącz w opcjach gry dodatkową zawartość (custom addon content)."
+
+[layout.extensions]
+bsp = "valve/maps"
+res = "valve/maps"
+nav = "valve/maps"
+wad = "valve"
+mdl = "valve/models"
+spr = "valve/sprites"

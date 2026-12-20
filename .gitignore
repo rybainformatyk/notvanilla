@@ -1,0 +1,11 @@
+target/
+*.modnet-tmp
+
+# Ustawienia tego komputera i klucze nigdy nie trafiają do repozytorium.
+.cargo/
+.env*
+*.key
+*.pem
+*.pfx
+gui.json
+/wydanie/

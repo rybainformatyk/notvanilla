@@ -1,0 +1,61 @@
+id = "skyrim-se"
+name = "Skyrim Special Edition"
+steam_app_id = 489830
+gamebanana_id = 25134
+nexus = { domain = "skyrimspecialedition", id = 1704 }
+exe = ["SkyrimSE.exe"]
+# Gra wczytuje SKSE tylko wtedy, gdy uruchamia ją jego program.
+launchers = ["skse64_loader.exe"]
+saves = ["{documents}/My Games/Skyrim Special Edition/Saves"]
+log_dirs = ["{documents}/My Games/Skyrim Special Edition/SKSE"]
+protected = [
+    "SkyrimSELauncher.exe", "steam_api64.dll", "bink2w64.dll",
+    "Data/Skyrim.esm", "Data/Update.esm", "Data/Dawnguard.esm", "Data/HearthFires.esm",
+    "Data/Dragonborn.esm", "Data/Skyrim - *.bsa",
+]
+
+[plugins]
+file = "{local}/Skyrim Special Edition/plugins.txt"
+dir = "Data"
+extensions = ["esp", "esm", "esl"]
+
+[layout]
+base = "Data"
+content_dirs = [
+    "meshes", "textures", "scripts", "sound", "music", "interface", "seq", "strings", "video",
+    "skse", "calientetools", "shadersfx", "grass", "lodsettings", "materials", "dialogueviews",
+    "facegen", "source", "nemesis_engine", "mcm",
+]
+# Opisy instalatora innych menedżerów modów; gra z nich nie korzysta.
+skip = ["Data/fomod/**", "Data/meta.ini"]
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad", "ba2"]
+root_extensions = ["dll"]
+
+[layout.extensions]
+esp = "Data"
+esm = "Data"
+esl = "Data"
+bsa = "Data"
+
+[[layout.frameworks]]
+dir = "Data/SKSE"
+file = "skse64_loader.exe"
+addon = "dodatek.skse"
+note = "Ten mod wymaga SKSE, którego nie ma w grze."
+
+[[addons]]
+id = "dodatek.skse"
+name = "SKSE64"
+file = "skse64_loader.exe"
+marker = "skse64_loader.exe"
+files = [
+    { from = "skse64_loader.exe" },
+    { from = "skse64_1_6_1170.dll" },
+    { from = "Data", to = "Data" },
+]
+github = "ianpatt/skse64"
+asset = "skse64_*.7z"
+known = { tag = "v2.2.6", file = "skse64_2_02_06.7z", size = 751136, sha256 = "d7297f1a1d613e5265e1af4dbbfe8bd37a32719c1ccef363fc6187fa6eba0848" }
+page = "https://skse.silverlock.org/"
+nexus_mod = 30379
+no_copies = true

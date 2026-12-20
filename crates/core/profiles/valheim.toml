@@ -1,0 +1,43 @@
+id = "valheim"
+name = "Valheim"
+steam_app_id = 892970
+gamebanana_id = 6506
+nexus = { domain = "valheim", id = 3667 }
+exe = ["valheim.exe"]
+saves = ["{home}/AppData/LocalLow/IronGate/Valheim"]
+protected = ["UnityPlayer.dll", "valheim_Data/Managed/**"]
+code_dirs = ["BepInEx/plugins", "BepInEx/patchers"]
+loaders = ["winhttp.dll"]
+log_dirs = ["{game}/BepInEx"]
+
+[layout]
+content_dirs = ["BepInEx"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[layout.folders]
+plugins = "BepInEx/plugins"
+patchers = "BepInEx/patchers"
+config = "BepInEx/config"
+
+[layout.own_folder]
+dir = "BepInEx/plugins"
+extensions = ["dll"]
+whole = true
+
+[[layout.frameworks]]
+dir = "BepInEx"
+file = "winhttp.dll"
+addon = "dodatek.bepinex"
+note = "Ten mod wymaga BepInEx, którego nie ma w grze."
+
+[[addons]]
+id = "dodatek.bepinex"
+name = "BepInEx"
+file = "winhttp.dll"
+marker = "winhttp.dll"
+github = "BepInEx/BepInEx"
+asset = "BepInEx_win_x64_5.*.zip"
+known = { tag = "v5.4.23.6", file = "BepInEx_win_x64_5.4.23.6.zip", size = 642076, sha256 = "6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755" }
+page = "https://github.com/BepInEx/BepInEx/releases"
+license = "LGPL-2.1"

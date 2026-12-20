@@ -1,0 +1,36 @@
+[package]
+name = "modnet-gui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "notvanilla"
+path = "src/main.rs"
+
+[dependencies]
+dunce.workspace = true
+eframe.workspace = true
+egui.workspace = true
+image.workspace = true
+modnet-catalog.workspace = true
+modnet-core.workspace = true
+modnet-net.workspace = true
+rfd.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+winit.workspace = true
+
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+egui_kittest.workspace = true
+tungstenite.workspace = true
+zip.workspace = true

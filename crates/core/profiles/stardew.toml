@@ -1,0 +1,54 @@
+id = "stardew"
+name = "Stardew Valley"
+steam_app_id = 413150
+gamebanana_id = 5937
+nexus = { domain = "stardewvalley", id = 1303 }
+exe = ["Stardew Valley.exe"]
+# Gra wczytuje mody tylko wtedy, gdy uruchamia ją SMAPI.
+launchers = ["StardewModdingAPI.exe"]
+saves = ["{home}/AppData/Roaming/StardewValley/Saves"]
+log_dirs = ["{home}/AppData/Roaming/StardewValley/ErrorLogs"]
+protected = ["Stardew Valley.dll", "Stardew Valley.deps.json", "Stardew Valley.runtimeconfig.json"]
+code_dirs = ["Mods"]
+
+# To samo robi instalator SMAPI.
+[[copies]]
+from = "Stardew Valley.deps.json"
+to = "StardewModdingAPI.deps.json"
+when = "StardewModdingAPI.exe"
+
+[layout]
+# Folder z tym plikiem to mod dla SMAPI.
+mod_marker = "manifest.json"
+marker_dir = "Mods"
+content_dirs = ["Mods", "Content"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[[layout.frameworks]]
+dir = "Mods"
+file = "StardewModdingAPI.exe"
+addon = "dodatek.smapi"
+note = "Ten mod wymaga SMAPI, którego nie ma w grze."
+
+[[addons]]
+id = "dodatek.smapi"
+name = "SMAPI"
+file = "StardewModdingAPI.exe"
+marker = "StardewModdingAPI.exe"
+# Instalator SMAPI trzyma pliki do gry we własnym archiwum.
+inner = "internal/windows/install.dat"
+files = [
+    { from = "StardewModdingAPI.exe" },
+    { from = "StardewModdingAPI.dll" },
+    { from = "StardewModdingAPI.runtimeconfig.json" },
+    { from = "steam_appid.txt" },
+    { from = "smapi-internal", to = "smapi-internal" },
+    { from = "Mods", to = "Mods" },
+]
+github = "Pathoschild/SMAPI"
+asset = "SMAPI-*-installer.zip"
+known = { tag = "4.5.2", file = "SMAPI-4.5.2-installer.zip", size = 41889142, sha256 = "dd01ddca7b566bfe0d3b3d2d03833496abc56c53da976241f2ab443f5484acc4" }
+page = "https://smapi.io/"
+license = "LGPL-3.0"
+nexus_mod = 2400

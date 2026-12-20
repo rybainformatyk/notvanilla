@@ -1,0 +1,36 @@
+id = "gta5-enhanced"
+name = "Grand Theft Auto V Enhanced"
+steam_app_id = 3240220
+gamebanana_id = 4745
+nexus = { domain = "gta5enhanced", id = 7627 }
+saves = ["{documents}/Rockstar Games/GTAV Enhanced/Profiles"]
+exe = ["GTA5_Enhanced.exe"]
+# Oryginalne archiwa zostają nietknięte; podmiany idą do folderu mods/.
+protected = ["PlayGTAV.exe", "GTA5_Enhanced_BE.exe", "BattlEye/**", "*.rpf", "update/*.rpf"]
+loaders = ["dinput8.dll", "dsound.dll", "xinput1_4.dll"]
+code_dirs = ["scripts", "plugins"]
+online_warning = "GTA Online z aktywnymi modami grozi banem. Przed grą online uruchom: nv off"
+
+[layout]
+content_dirs = ["scripts", "plugins", "mods", "update", "menyooStuff", "lemonui"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+root_extensions = ["asi", "dll", "ini"]
+
+[layout.extensions]
+cs = "scripts"
+vb = "scripts"
+
+[[layout.frameworks]]
+dir = "scripts"
+file = "ScriptHookVDotNet.asi"
+note = "Skrypty .NET wymagają ScriptHookVDotNet, którego nie ma w grze."
+
+[[layout.frameworks]]
+dir = "update/x64/dlcpacks"
+note = "Nowy dodatek trzeba jeszcze dopisać do pliku dlclist.xml w update.rpf, np. programem OpenIV. NotVanilla nie zmienia archiwów RPF."
+
+[[layout.frameworks]]
+dir = "mods"
+file = "OpenIV.asi"
+note = "Folder mods działa tylko z wtyczką OpenIV.asi albo OpenRPF, której nie ma w grze."

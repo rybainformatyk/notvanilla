@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=NotVanilla
+GenericName=Menedżer modów
+GenericName[en]=Mod manager
+Comment=Instalowanie i bezpieczne usuwanie modów do gier
+Comment[en]=Install game mods and remove them safely
+Exec=notvanilla
+Icon=notvanilla
+Terminal=false
+Categories=Game;
+Keywords=mody;mods;gry;gta;
+StartupWMClass=notvanilla
