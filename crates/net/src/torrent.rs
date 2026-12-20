@@ -335,17 +335,27 @@ impl Torrents {
         patience: Patience,
         progress: &dyn Fn(u64) -> bool,
     ) -> Result<Vec<u8>> {
-        let options = AddTorrentOptions {
-            list_only: true,
-            initial_peers: self.known_peers(),
-            ..AddTorrentOptions::default()
+        // Gdy nikt ze znanych osób nie odpowiada, biblioteka od razu zgłasza błąd.
+        // Ktoś może się jednak zaraz pojawić, więc o rezygnacji decyduje limit czasu niżej.
+        let listing = async {
+            loop {
+                let options = AddTorrentOptions {
+                    list_only: true,
+                    initial_peers: self.known_peers(),
+                    ..AddTorrentOptions::default()
+                };
+                let torrent = AddTorrent::from_url(file.url.as_str());
+                if let Ok(listing) = session.add_torrent(torrent, Some(options)).await {
+                    break listing;
+                }
+                tokio::time::sleep(STEP).await;
+            }
         };
-        let listing = session.add_torrent(AddTorrent::from_url(file.url.as_str()), Some(options));
         let start = Instant::now();
         tokio::pin!(listing);
         let listing = loop {
             tokio::select! {
-                result = &mut listing => break result.map_err(failed)?,
+                listing = &mut listing => break listing,
                 () = tokio::time::sleep(STEP) => {
                     if !progress(0) {
                         return Err(Error::Cancelled);
