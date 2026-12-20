@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>NotVanilla: a mod manager for games</title>
 <meta name="description" content="Installs mods together with whatever they need and puts the original game files back. Free, for Windows and Linux.">
-<meta name="theme-color" content="#ff7a3d">
+<meta name="theme-color" content="#0a0a0c">
 <link rel="canonical" href="https://rybainformatyk.github.io/notvanilla/en/">
 <link rel="alternate" hreflang="pl" href="https://rybainformatyk.github.io/notvanilla/">
 <link rel="alternate" hreflang="en" href="https://rybainformatyk.github.io/notvanilla/en/">
@@ -17,165 +17,139 @@
 <meta property="og:url" content="https://rybainformatyk.github.io/notvanilla/en/">
 <meta property="og:image" content="https://rybainformatyk.github.io/notvanilla/img/og-en.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="../fonts/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/Barlow-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
 <script src="../app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="top">
-  <header>
-    <a class="brand" href="./"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--v)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>NotVanilla</a>
-    <nav aria-label="Menu">
-      <a href="#games">Games</a>
-      <a href="#download">Download</a>
-      <a href="https://github.com/rybainformatyk/notvanilla">GitHub</a>
-      <a href="../" hreflang="pl" lang="pl">Polski</a>
-    </nav>
-  </header>
-  <div class="hero">
-    <h1><span>Change your game with mods.</span> <span>Go back whenever you want.</span></h1>
-    <p class="lead">NotVanilla downloads and installs mods for 22 games, along with the loaders they need. Free, in English and Polish.</p>
-    <div class="get">
-      <a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe" data-linux="Download for Linux">Download for Windows</a>
-        <a href="#download">Other systems</a>
-    </div>
-  </div>
-</div>
+<header>
+  <a class="brand" href="./" aria-label="NotVanilla"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--brand)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg><span>NotVanilla</span></a>
+  <nav aria-label="Menu">
+    <a class="extra" href="#features">Features</a>
+    <a class="extra" href="#games">Games</a>
+    <a href="https://github.com/rybainformatyk/notvanilla">GitHub</a>
+    <a href="../" hreflang="pl" lang="pl" aria-label="Polski">PL</a>
+    <a class="button" href="#download">Download</a>
+  </nav>
+</header>
 
 <main id="main">
-<div class="window main-shot app" id="app" data-dir="../img/app/en/">
-  <img src="../img/app/en/mafia-start.webp" width="1440" height="900" alt="NotVanilla home screen with Mafia: The Old Country and game covers">
-</div>
-<div class="pick" id="pick" hidden>
-  <p>These are real screens of the program. <span class="wide">Click inside the window or pick</span><span class="narrow">Pick</span> a game:</p>
-  <button type="button" data-game="mafia" aria-pressed="true">Mafia</button>
-  <button type="button" data-game="cyberpunk" aria-pressed="false">Cyberpunk 2077</button>
-  <button type="button" data-game="gta4" aria-pressed="false">GTA IV</button>
-  <button type="button" data-game="rdr2" aria-pressed="false">Red Dead Redemption 2</button>
-  <button type="button" data-game="half-life" aria-pressed="false">Half-Life</button>
-  <i></i>
-  <button type="button" data-screen="start" aria-pressed="true">Start</button>
-  <button type="button" data-screen="szukaj" aria-pressed="false">Find mods</button>
-</div>
-
-<section class="install">
-  <div class="split">
-    <h2><span>You click once.</span> <span>The program does the rest.</span></h2>
-    <div>
-      <p class="lead">This is how a GTA IV mod that replaces cars and needs a loader gets installed.</p>
-      <div class="get"><button class="button" id="install" type="button" data-busy="Installing…" data-again="Show it again" hidden>Install</button></div>
-    </div>
+<section class="hero">
+  <div class="wall" id="wall" aria-hidden="true">
+    <ul><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/mafia-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/gta4-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/mafia-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/gta4-szukaj.webp" width="800" height="500" alt=""></li></ul>
+    <ul><li><img src="../img/wall/en/half-life-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/gta4-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/mafia-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/half-life-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/gta4-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/mafia-start.webp" width="800" height="500" alt=""></li></ul>
+    <ul><li><img src="../img/wall/en/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/half-life-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/mafia-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/half-life-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/mafia-szukaj.webp" width="800" height="500" alt=""></li></ul>
+    <ul><li><img src="../img/wall/en/mafia-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/cyberpunk-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/half-life-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/mafia-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/cyberpunk-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/half-life-start.webp" width="800" height="500" alt=""></li></ul>
+    <ul><li><img src="../img/wall/en/half-life-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/gta4-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/half-life-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/gta4-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li></ul>
   </div>
-  <ol class="steps" id="steps">
-    <li><i></i><h3>Recognizes the mod</h3><p>Looks inside the archive and works out where each file goes.</p><code>vehicles.img, handling.asi</code></li>
-    <li><i></i><h3>Adds the loader</h3><p>An ASI file cannot load itself, so the program downloads Ultimate ASI Loader.</p><code>dinput8.dll</code></li>
-    <li><i></i><h3>Puts the original aside</h3><p>The game file about to be replaced goes into the backup.</p><code>pc/models/cdimages/vehicles.img</code></li>
-    <li><i></i><h3>Puts the files in</h3><p>The mod is in place. Click Play.</p><code>Done</code></li>
-  </ol>
-</section>
-
-<section class="undo">
   <div>
-    <h2>The original is always there</h2>
-    <p class="lead">Before a mod replaces a game file, NotVanilla puts the original aside. Turn the mods off and the game is as it was, with nothing to download again.</p>
+    <h1>Game mods that install themselves</h1>
+    <p>Pick a mod and NotVanilla adds the loaders, looks after the files and puts the original back whenever you want.</p>
+    <div class="get">
+      <a class="button" id="main-download" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe" data-linux="Download for Linux">Download for Windows</a>
+      <a class="button quiet" href="#download" data-linux="Windows version">Linux version</a>
+    </div>
   </div>
-  <div class="demo">
-    <label>Mods in Half-Life <input id="demo" type="checkbox" role="switch" checked></label>
-    <ul>
-      <li><code>models/v_shotgun.mdl</code> <span class="on">from mod</span><span class="off">original</span></li>
-      <li><code>models/v_9mmhandgun.mdl</code> <span class="on">from mod</span><span class="off">original</span></li>
-      <li><code>sound/weapons/sbarrel1.wav</code> <span class="on">from mod</span><span class="off">original</span></li>
-      <li><code>sprites/640hud7.spr</code> <span>original</span></li>
-      <li class="added"><code>maps/bunker.bsp</code> <span class="on">added</span></li>
+  <button class="motion" id="motion" type="button" data-other="Resume motion" hidden>Pause motion</button>
+</section>
+
+<div class="tiles" id="features">
+  <section class="tile">
+    <h3>All the mods in one place</h3>
+    <p>Look through GameBanana, Nexus Mods and mods shared by other players.</p>
+    <img src="../img/search-en.webp" width="1440" height="900" loading="lazy" alt="Searching for GTA IV mods in NotVanilla">
+  </section>
+  <section class="tile">
+    <h3>One switch and the game is clean</h3>
+    <p>Before a mod replaces a file, the original goes into a backup. Turn the mods off and see.</p>
+    <div class="demo">
+      <label>Mods in Half-Life <input id="demo" type="checkbox" role="switch" checked></label>
+      <ul>
+        <li><code>models/v_shotgun.mdl</code> <span class="on">from mod</span><span class="off">original</span></li>
+        <li><code>models/v_9mmhandgun.mdl</code> <span class="on">from mod</span><span class="off">original</span></li>
+        <li><code>sound/weapons/sbarrel1.wav</code> <span class="on">from mod</span><span class="off">original</span></li>
+        <li><code>sprites/640hud7.spr</code> <span>original</span></li>
+        <li class="added"><code>maps/bunker.bsp</code> <span class="on">added</span></li>
+      </ul>
+    </div>
+  </section>
+  <section class="tile">
+    <h3>Adds the loaders itself</h3>
+    <p>For example, a GTA IV mod that replaces cars and has an ASI file.</p>
+    <ol class="steps">
+      <li>Recognizes what is in the archive<code>vehicles.img, handling.asi</code></li>
+      <li>Downloads Ultimate ASI Loader, because the mod needs it<code>dinput8.dll</code></li>
+      <li>Puts the original game file into the backup<code>pc/models/cdimages/vehicles.img</code></li>
+      <li>Puts the mod in place. You can play.</li>
+    </ol>
+  </section>
+  <section class="tile">
+    <h3>Finds the mod that breaks the game</h3>
+    <p>Reads the logs, checks the files and undoes changes. Edit mod settings without hunting for files.</p>
+    <img src="../img/tools-en.webp" width="1120" height="700" loading="lazy" alt="NotVanilla tools: Game not working, Find the faulty mod, Undo changes">
+  </section>
+  <section class="tile full" id="games">
+    <h2>Works with 22 games</h2>
+    <p>Under each name is what the program can add to that game.</p>
+    <ul class="games">
+      <li><b>Half-Life</b>no loader needed</li>
+      <li><b>GTA III</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
+      <li><b>GTA: Vice City</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
+      <li><b>GTA: San Andreas</b>Ultimate ASI Loader, Mod Loader, CLEO 5</li>
+      <li><b>GTA IV</b>Ultimate ASI Loader, Script Hook, ScriptHookDotNet</li>
+      <li><b>GTA V</b>Ultimate ASI Loader, Script Hook V, ScriptHookVDotNet</li>
+      <li><b>Red Dead Redemption 2</b>Ultimate ASI Loader, Script Hook RDR2, Lenny’s Mod Loader</li>
+      <li><b>Cyberpunk 2077</b>RED4ext, redscript, TweakXL, ArchiveXL, Codeware, Cyber Engine Tweaks</li>
+      <li><b>The Witcher 3</b>no loader needed</li>
+      <li><b>Skyrim SE</b>SKSE64</li>
+      <li><b>Fallout 4</b>F4SE</li>
+      <li><b>Fallout: New Vegas</b>xNVSE</li>
+      <li><b>Starfield</b>SFSE</li>
+      <li><b>Stardew Valley</b>SMAPI</li>
+      <li><b>Valheim</b>BepInEx</li>
+      <li><b>Lethal Company</b>BepInEx</li>
+      <li><b>Palworld</b>UE4SS</li>
+      <li><b>Resident Evil 2</b>REFramework</li>
+      <li><b>Resident Evil 4</b>REFramework</li>
+      <li><b>Hogwarts Legacy</b>no loader needed</li>
+      <li><b>S.T.A.L.K.E.R. 2</b>no loader needed</li>
+      <li><b>Mafia: The Old Country</b>no loader needed</li>
     </ul>
-    <p class="on">Three files replaced, one added. Switch it off and see.</p>
-    <p class="off">The game files are as they were before mods.</p>
-  </div>
-</section>
-
-<section class="find">
-  <div class="split">
-    <h2>All the mods in one window</h2>
-    <p class="lead">Browse GameBanana, Nexus Mods and mods shared by other players. Click Install, and the program unpacks the mod, puts the files in place and adds the missing loader.</p>
-  </div>
-  <img class="window" src="../img/app/en/gta4-szukaj.webp" width="1440" height="900" loading="lazy" alt="Searching for GTA IV mods in NotVanilla">
-  <div class="pair">
-    <div>
-      <img class="window" src="../img/game-en.webp" width="1120" height="700" loading="lazy" alt="GTA IV screen with the Play and Turn off mods buttons">
-      <h3>See at once if something is missing</h3>
-      <p>The program checks that your mods have everything they need. Keep several sets of mods and switch between them.</p>
-    </div>
-    <div>
-      <img class="window" src="../img/tools-en.webp" width="1120" height="700" loading="lazy" alt="NotVanilla tools: Game not working, Find the faulty mod, Undo changes">
-      <h3>Helps when the game breaks</h3>
-      <p>It reads the game’s logs, checks the files and looks for the mod that breaks the game. Change mod settings in the program and undo any change.</p>
-    </div>
-  </div>
-</section>
-
-<section class="games" id="games">
-  <div class="split">
-    <h2>22 games and their loaders</h2>
-    <p class="lead">Under each game you can see what the program can add when a mod needs it.</p>
-  </div>
-  <ul>
-    <li><b>Half-Life</b>no loader needed</li>
-    <li><b>GTA III</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
-    <li><b>GTA: Vice City</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
-    <li><b>GTA: San Andreas</b>Ultimate ASI Loader, Mod Loader, CLEO 5</li>
-    <li><b>GTA IV</b>Ultimate ASI Loader, Script Hook, ScriptHookDotNet</li>
-    <li><b>GTA V</b>Ultimate ASI Loader, Script Hook V, ScriptHookVDotNet</li>
-    <li><b>Red Dead Redemption 2</b>Ultimate ASI Loader, Script Hook RDR2, Lenny’s Mod Loader</li>
-    <li><b>Cyberpunk 2077</b>RED4ext, redscript, TweakXL, ArchiveXL, Codeware, Cyber Engine Tweaks</li>
-    <li><b>The Witcher 3</b>no loader needed</li>
-    <li><b>Skyrim SE</b>SKSE64</li>
-    <li><b>Fallout 4</b>F4SE</li>
-    <li><b>Fallout: New Vegas</b>xNVSE</li>
-    <li><b>Starfield</b>SFSE</li>
-    <li><b>Stardew Valley</b>SMAPI</li>
-    <li><b>Valheim</b>BepInEx</li>
-    <li><b>Lethal Company</b>BepInEx</li>
-    <li><b>Palworld</b>UE4SS</li>
-    <li><b>Resident Evil 2</b>REFramework</li>
-    <li><b>Resident Evil 4</b>REFramework</li>
-    <li><b>Hogwarts Legacy</b>no loader needed</li>
-    <li><b>S.T.A.L.K.E.R. 2</b>no loader needed</li>
-    <li><b>Mafia: The Old Country</b>no loader needed</li>
-  </ul>
-  <p class="early">This is an early version. Half-Life is the best tested, and many games were only tested on folders that imitate the game. Back up your saves and <a href="https://github.com/rybainformatyk/notvanilla/issues">report</a> anything that does not work. You can add another game with a <a href="https://github.com/rybainformatyk/notvanilla/blob/main/docs/TECHNICZNE.md">text file</a>.</p>
-</section>
+    <p class="early">This is an early version. Half-Life is the best tested, and many games were only tested on folders that imitate the game. Back up your saves and <a href="https://github.com/rybainformatyk/notvanilla/issues">report</a> anything that does not work. You can add another game with a <a href="https://github.com/rybainformatyk/notvanilla/blob/main/docs/TECHNICZNE.md">text file</a>.</p>
+  </section>
+</div>
 
 <section class="download" id="download">
-  <h2>Download NotVanilla</h2>
+  <h2>Download for free</h2>
   <div class="files">
-    <div><h3>Windows 10 and 11</h3><p>Run the installer. No administrator rights needed.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe">Download .exe installer</a></div>
-    <div><h3>Ubuntu, Debian, Mint</h3><p>Open the file or run <code>sudo apt install ./file.deb</code>. Ubuntu 22.04, Debian 12 or newer.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb">Download .deb</a></div>
-    <div><h3>Other Linux</h3><p>Unpack it and run <code>./install.sh</code>. 64-bit systems only.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".tar.gz">Download .tar.gz</a></div>
+    <div class="tile"><h3>Windows 10 and 11</h3><p>Run the installer. No administrator rights needed.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe">Download .exe installer</a></div>
+    <div class="tile"><h3>Ubuntu, Debian, Mint</h3><p>Open the file or run <code>sudo apt install ./file.deb</code>. Ubuntu 22.04, Debian 12 or newer.</p><a class="button quiet" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb">Download .deb</a></div>
+    <div class="tile"><h3>Other Linux</h3><p>Unpack it and run <code>./install.sh</code>. 64-bit systems only.</p><a class="button quiet" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".tar.gz">Download .tar.gz</a></div>
   </div>
-  <p class="note">The installer has no paid signature, so Windows may show a SmartScreen warning. Choose “More info”, then “Run anyway”. File checksums are listed with the release.</p>
+  <p>The installer has no paid signature, so Windows may show a SmartScreen warning. Choose “More info”, then “Run anyway”. File checksums are listed with the release.</p>
 </section>
 
 <section class="safety">
   <h2>Before you start</h2>
   <ul>
-    <li><b>A mod is often code</b> It can have full access to your computer, so install only the ones you trust.</li>
-    <li><b>Turn mods off before playing online</b> Many games ban players for them.</li>
-    <li><b>No account, no telemetry</b> The program connects to mod sites, GitHub and Steam when it needs something from them.</li>
-    <li><b>The player network is off by default</b> Once it is on, people exchanging the same file can see each other’s IP address.</li>
+    <li><b>A mod is often code</b>It can have full access to your computer, so install only the ones you trust.</li>
+    <li><b>Turn mods off before playing online</b>Many games ban players for them.</li>
+    <li><b>No account, no telemetry</b>The program connects to mod sites, GitHub and Steam when it needs something from them.</li>
+    <li><b>The player network is off by default</b>Once it is on, people exchanging the same file can see each other’s IP address.</li>
   </ul>
 </section>
 </main>
 
-<footer>
+<footer><div>
   <div>
-    <p class="weak">Made by</p>
+    <p>Made by</p>
     <img src="../img/pineapple-ciemne.svg" alt="Pineapple" width="260">
   </div>
   <div>
-    <p>The code is licensed under <a href="https://github.com/rybainformatyk/notvanilla/blob/main/LICENSE">GPL-3.0</a>: if you distribute a modified version, share its code.</p>
+    The code is licensed under <a href="https://github.com/rybainformatyk/notvanilla/blob/main/LICENSE">GPL-3.0</a>: if you distribute a modified version, share its code.
     <small>NotVanilla is not affiliated with game publishers or mod sites. Game covers and mod images belong to their owners.</small>
   </div>
-</footer>
+</div></footer>
 </body>
 </html>
