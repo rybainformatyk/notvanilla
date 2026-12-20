@@ -26,7 +26,7 @@
 <header>
   <a class="brand" href="./" aria-label="NotVanilla"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="#ff7a3d" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg><span>NotVanilla</span></a>
   <nav aria-label="Menu">
-    <a class="extra" href="#funkcje">Funkcje</a>
+    <a class="extra" href="#ekrany">Ekrany</a>
     <a class="extra" href="#gry">Gry</a>
     <a href="https://github.com/rybainformatyk/notvanilla">GitHub</a>
     <a href="en/" hreflang="en" lang="en" aria-label="English">EN</a>
@@ -54,81 +54,86 @@
   <button class="motion" id="motion" type="button" data-other="Wznów ruch" hidden>Zatrzymaj ruch</button>
 </section>
 
-<section class="show" id="funkcje">
-  <h2>Zobacz, jak to wygląda</h2>
-  <fieldset>
-    <legend>Ekran programu</legend>
-    <label><input type="radio" name="screen" value="find" checked>Szukaj</label>
-    <label><input type="radio" name="screen" value="play">Graj</label>
-    <label><input type="radio" name="screen" value="fix">Napraw</label>
-  </fieldset>
-  <div class="screens">
-    <figure class="find"><figcaption>Tysiące modów z GameBanana, Nexus Mods i od innych graczy w jednym oknie.</figcaption><img src="img/szukaj.webp" width="1440" height="900" loading="lazy" alt="Wyszukiwarka modów do GTA IV"></figure>
-    <figure class="play"><figcaption>Wybierasz okładkę, włączasz mody albo je wyłączasz i grasz.</figcaption><img src="img/graj.webp" width="1440" height="900" loading="lazy" alt="Ekran GTA IV z przyciskami Graj i Wyłącz mody"></figure>
-    <figure class="fix"><figcaption>Gra nie działa? Program czyta logi i pomaga znaleźć zepsuty mod.</figcaption><img src="img/narzedzia.webp" width="1440" height="900" loading="lazy" alt="Narzędzia: Gra nie działa, Znajdź winny mod, Cofnij zmiany"></figure>
+<ul class="facts">
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v9H4zM8 12.5h3M9.5 11v3M15 12.5h.01M17.5 12.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>22 gry</li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM9 20h6M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Windows i Linux</li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-5 4 5 4M15 8l5 4-5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Darmowy, otwarty kod</li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Bez konta i reklam</li>
+</ul>
+
+<section class="look" id="ekrany">
+  <h2>Zajrzyj do środka</h2>
+  <div class="slides" id="slides" tabindex="0" role="group" aria-label="Ekrany programu">
+    <figure><img src="img/okladki.webp" width="1440" height="900" loading="lazy" alt="Wszystkie gry na jednej półce"><figcaption><h3>Wszystkie gry na jednej półce</h3><p>Program sam znajduje gry ze Steama. Wybierasz okładkę i grasz.</p></figcaption></figure>
+    <figure><img src="img/szukaj.webp" width="1440" height="900" loading="lazy" alt="Wyszukiwarka modów"><figcaption><h3>Wyszukiwarka modów</h3><p>GameBanana, Nexus Mods i mody innych graczy w jednym miejscu.</p></figcaption></figure>
+    <figure><img src="img/graj.webp" width="1440" height="900" loading="lazy" alt="Włącznik modów"><figcaption><h3>Włącznik modów</h3><p>Przed startem decydujesz, czy grasz z modami, czy bez.</p></figcaption></figure>
+    <figure><img src="img/narzedzia.webp" width="1440" height="900" loading="lazy" alt="Narzędzia naprawcze"><figcaption><h3>Narzędzia naprawcze</h3><p>Sprawdzanie plików, cofanie zmian i szukanie moda, który psuje grę.</p></figcaption></figure>
+  </div>
+  <div class="controls" id="controls" hidden>
+    <button type="button" data-step="-1" aria-label="Poprzedni ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span></span>
+    <button type="button" data-step="1" aria-label="Następny ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </section>
 
 <section class="owned" id="gry">
   <h2>Masz którąś z tych gier?</h2>
-  <p>NotVanilla obsługuje 22 gry. Pod nazwą jest to, co sam do nich dołoży, jeśli mod tego wymaga.</p>
-  <ul class="games">
-      <li><b>Half-Life</b>wystarczą same mody</li>
-      <li><b>GTA III</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
-      <li><b>GTA: Vice City</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
-      <li><b>GTA: San Andreas</b>Ultimate ASI Loader, Mod Loader, CLEO 5</li>
-      <li><b>GTA IV</b>Ultimate ASI Loader, Script Hook, ScriptHookDotNet</li>
-      <li><b>GTA V</b>Ultimate ASI Loader, Script Hook V, ScriptHookVDotNet</li>
-      <li><b>Red Dead Redemption 2</b>Ultimate ASI Loader, Script Hook RDR2, Lenny’s Mod Loader</li>
-      <li><b>Cyberpunk 2077</b>RED4ext, redscript, TweakXL, ArchiveXL, Codeware, Cyber Engine Tweaks</li>
-      <li><b>Wiedźmin 3</b>wystarczą same mody</li>
-      <li><b>Skyrim SE</b>SKSE64</li>
-      <li><b>Fallout 4</b>F4SE</li>
-      <li><b>Fallout: New Vegas</b>xNVSE</li>
-      <li><b>Starfield</b>SFSE</li>
-      <li><b>Stardew Valley</b>SMAPI</li>
-      <li><b>Valheim</b>BepInEx</li>
-      <li><b>Lethal Company</b>BepInEx</li>
-      <li><b>Palworld</b>UE4SS</li>
-      <li><b>Resident Evil 2</b>REFramework</li>
-      <li><b>Resident Evil 4</b>REFramework</li>
-      <li><b>Hogwarts Legacy</b>wystarczą same mody</li>
-      <li><b>S.T.A.L.K.E.R. 2</b>wystarczą same mody</li>
-      <li><b>Mafia: The Old Country</b>wystarczą same mody</li>
+  <ul class="covers">
+    <li><img src="img/covers/cyberpunk2077.webp" width="300" height="450" loading="lazy" alt="Cyberpunk 2077"></li>
+    <li><img src="img/covers/gta5-legacy.webp" width="300" height="450" loading="lazy" alt="GTA V"></li>
+    <li><img src="img/covers/witcher3.webp" width="300" height="450" loading="lazy" alt="Wiedźmin 3"></li>
+    <li><img src="img/covers/rdr2.webp" width="300" height="450" loading="lazy" alt="Red Dead Redemption 2"></li>
+    <li><img src="img/covers/skyrim-se.webp" width="300" height="450" loading="lazy" alt="Skyrim SE"></li>
+    <li><img src="img/covers/gta4.webp" width="300" height="450" loading="lazy" alt="GTA IV"></li>
+    <li><img src="img/covers/half-life.webp" width="300" height="450" loading="lazy" alt="Half-Life"></li>
+    <li><img src="img/covers/stardew.webp" width="300" height="450" loading="lazy" alt="Stardew Valley"></li>
+    <li><img src="img/covers/re4.webp" width="300" height="450" loading="lazy" alt="Resident Evil 4"></li>
+    <li><img src="img/covers/fallout4.webp" width="300" height="450" loading="lazy" alt="Fallout 4"></li>
+    <li><img src="img/covers/palworld.webp" width="300" height="450" loading="lazy" alt="Palworld"></li>
+    <li><img src="img/covers/gtasa.webp" width="300" height="450" loading="lazy" alt="GTA: San Andreas"></li>
+    <li><img src="img/covers/starfield.webp" width="300" height="450" loading="lazy" alt="Starfield"></li>
+    <li><img src="img/covers/lethal-company.webp" width="300" height="450" loading="lazy" alt="Lethal Company"></li>
+    <li><img src="img/covers/hogwarts-legacy.webp" width="300" height="450" loading="lazy" alt="Hogwarts Legacy"></li>
+    <li><img src="img/covers/gtavc.webp" width="300" height="450" loading="lazy" alt="GTA: Vice City"></li>
+    <li><img src="img/covers/stalker2.webp" width="300" height="450" loading="lazy" alt="S.T.A.L.K.E.R. 2"></li>
+    <li><img src="img/covers/fallout-nv.webp" width="300" height="450" loading="lazy" alt="Fallout: New Vegas"></li>
+    <li><img src="img/covers/valheim.webp" width="300" height="450" loading="lazy" alt="Valheim"></li>
+    <li><img src="img/covers/mafia-toc.webp" width="300" height="450" loading="lazy" alt="Mafia: The Old Country"></li>
+    <li><img src="img/covers/re2.webp" width="300" height="450" loading="lazy" alt="Resident Evil 2"></li>
+    <li><img src="img/covers/gta3.webp" width="300" height="450" loading="lazy" alt="GTA III"></li>
   </ul>
 </section>
 
 <section class="download" id="pobierz">
-  <h2>Zagraj dziś po swojemu</h2>
-  <p class="lead">Za darmo, bez konta i bez reklam.</p>
+  <h2>Pobierz NotVanilla</h2>
   <div class="files">
-    <div class="tile"><h3>Windows 10 i 11</h3><p>Uruchom instalator. Nie trzeba uprawnień administratora.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe">Pobierz instalator .exe</a></div>
-    <div class="tile"><h3>Ubuntu, Debian, Mint</h3><p>Otwórz plik albo wpisz <code>sudo apt install ./plik.deb</code>. Od Ubuntu 22.04 i Debiana 12.</p><a class="button quiet" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb">Pobierz .deb</a></div>
-    <div class="tile"><h3>Inny Linux</h3><p>Rozpakuj i uruchom <code>./install.sh</code>. Tylko systemy 64-bitowe.</p><a class="button quiet" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".tar.gz">Pobierz .tar.gz</a></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M5 5h18v18H5zM25 5h18v18H25zM5 25h18v18H5zM25 25h18v18H25z"/></svg><h3>Windows</h3><p>10 i 11, instalator</p><a class="button dark" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe">Pobierz .exe</a></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M24 3l19 9.5L24 22 5 12.500zM4 16l18 9v20L4 36zM44 16l-18 9v20l18-9z"/></svg><h3>Ubuntu, Debian, Mint</h3><p>Ubuntu 22.04, Debian 12 i nowsze</p><a class="button dark" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb">Pobierz .deb</a></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 7h40v34H4zM10 15l8 8-8 8 3 3 11-11-11-11zM25 30v4h13v-4z"/></svg><h3>Inny Linux</h3><p>64-bitowy, skrypt <code>install.sh</code></p><a class="button dark" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".tar.gz">Pobierz .tar.gz</a></div>
   </div>
-  <p>Instalator nie ma płatnego podpisu, więc Windows może pokazać ostrzeżenie SmartScreen. Wybierz wtedy „Więcej informacji”, a potem „Uruchom mimo to”. Sumy kontrolne plików są przy wydaniu.</p>
 </section>
 
-<section class="safety">
-  <h2>Zanim zaczniesz</h2>
-  <ul>
-    <li><b>Mod to często kod</b>Może mieć pełny dostęp do komputera, więc instaluj tylko te, którym ufasz.</li>
-    <li><b>Wyłącz mody przed grą online</b>Wiele gier karze za nie banem.</li>
-    <li><b>Bez konta i telemetrii</b>Program łączy się z serwisami z modami, GitHubem i Steamem, gdy czegoś od nich potrzebuje.</li>
-    <li><b>Sieć graczy jest domyślnie wyłączona</b>Po jej włączeniu osoby wymieniające ten sam plik widzą nawzajem swój adres IP.</li>
-  </ul>
+<section class="faq">
+  <h2>Pytania</h2>
+  <div>
+    <details><summary>Czy mogę wrócić do gry bez modów?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Tak. Zanim mod podmieni plik, program zapisuje oryginał. Po wyłączeniu albo usunięciu modów oryginalne pliki wracają.</p></details>
+    <details><summary>Czy z modami mogę grać online?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Lepiej nie. Wiele gier karze za mody banem, więc przed grą online je wyłącz.</p></details>
+    <details><summary>Czy mody są bezpieczne?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Mod to często kod z pełnym dostępem do komputera. Instaluj tylko te, którym ufasz.</p></details>
+    <details><summary>Dlaczego Windows pokazuje ostrzeżenie?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Instalator nie ma płatnego podpisu. Wybierz „Więcej informacji”, a potem „Uruchom mimo to”. Sumy kontrolne plików są przy wydaniu na GitHubie.</p></details>
+    <details><summary>Czy program zbiera moje dane?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Nie ma konta ani telemetrii. Łączy się tylko z serwisami z modami, GitHubem i Steamem. Sieć graczy jest domyślnie wyłączona, a po jej włączeniu osoby wymieniające ten sam plik widzą nawzajem swój adres IP.</p></details>
+  </div>
 </section>
 </main>
 
 <footer><div>
   <div>
+    <a class="brand" href="./" aria-label="NotVanilla"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="#ff7a3d" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg><span>NotVanilla</span></a>
     <p>Zrobione przez</p>
-    <img src="img/pineapple-ciemne.svg" alt="Pineapple" width="260">
+    <img src="img/pineapple-ciemne.svg" alt="Pineapple" width="210">
   </div>
-  <div>
-    Kod jest na licencji <a href="https://github.com/rybainformatyk/notvanilla/blob/main/LICENSE">GPL-3.0</a>: jeśli rozpowszechniasz zmienioną wersję, udostępnij jej kod.
-    <small>NotVanilla nie jest powiązana z wydawcami gier ani z serwisami z modami. Okładki gier i obrazki modów należą do ich właścicieli.</small>
-  </div>
+  <nav aria-label="Program"><b>Program</b><a href="#pobierz">Pobierz</a><a href="#ekrany">Ekrany</a><a href="#gry">Gry</a><a href="https://github.com/rybainformatyk/notvanilla/releases">Co nowego</a></nav>
+  <nav aria-label="Projekt"><b>Projekt</b><a href="https://github.com/rybainformatyk/notvanilla">GitHub</a><a href="https://github.com/rybainformatyk/notvanilla/issues">Zgłoś błąd</a><a href="https://github.com/rybainformatyk/notvanilla/blob/main/LICENSE">Licencja GPL-3.0</a><a href="en/" lang="en" hreflang="en">English</a></nav>
+  <small>Jeśli rozpowszechniasz zmienioną wersję programu, udostępnij jej kod. NotVanilla nie jest powiązana z wydawcami gier ani z serwisami z modami. Okładki gier i obrazki modów należą do ich właścicieli.</small>
 </div></footer>
 </body>
 </html>
