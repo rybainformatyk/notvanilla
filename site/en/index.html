@@ -25,7 +25,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="top">
   <header>
-    <a class="brand" href="./"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="#fff" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>NotVanilla</a>
+    <a class="brand" href="./"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--v)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>NotVanilla</a>
     <nav aria-label="Menu">
       <a href="#games">Games</a>
       <a href="#download">Download</a>
@@ -38,13 +38,42 @@
     <p class="lead">NotVanilla downloads and installs mods for 22 games, along with the loaders they need. Free, in English and Polish.</p>
     <div class="get">
       <a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe" data-linux="Download for Linux">Download for Windows</a>
-      <a href="#download">Other systems</a>
+        <a href="#download">Other systems</a>
     </div>
   </div>
 </div>
 
 <main id="main">
-<img class="window main-shot" src="../img/start-en.webp" width="1440" height="900" alt="NotVanilla home screen with Mafia: The Old Country and game covers">
+<div class="window main-shot app" id="app" data-dir="../img/app/en/">
+  <img src="../img/app/en/mafia-start.webp" width="1440" height="900" alt="NotVanilla home screen with Mafia: The Old Country and game covers">
+</div>
+<div class="pick" id="pick" hidden>
+  <p>These are real screens of the program. <span class="wide">Click inside the window or pick</span><span class="narrow">Pick</span> a game:</p>
+  <button type="button" data-game="mafia" aria-pressed="true">Mafia</button>
+  <button type="button" data-game="cyberpunk" aria-pressed="false">Cyberpunk 2077</button>
+  <button type="button" data-game="gta4" aria-pressed="false">GTA IV</button>
+  <button type="button" data-game="rdr2" aria-pressed="false">Red Dead Redemption 2</button>
+  <button type="button" data-game="half-life" aria-pressed="false">Half-Life</button>
+  <i></i>
+  <button type="button" data-screen="start" aria-pressed="true">Start</button>
+  <button type="button" data-screen="szukaj" aria-pressed="false">Find mods</button>
+</div>
+
+<section class="install">
+  <div class="split">
+    <h2><span>You click once.</span> <span>The program does the rest.</span></h2>
+    <div>
+      <p class="lead">This is how a GTA IV mod that replaces cars and needs a loader gets installed.</p>
+      <div class="get"><button class="button" id="install" type="button" data-busy="Installing…" data-again="Show it again" hidden>Install</button></div>
+    </div>
+  </div>
+  <ol class="steps" id="steps">
+    <li><i></i><h3>Recognizes the mod</h3><p>Looks inside the archive and works out where each file goes.</p><code>vehicles.img, handling.asi</code></li>
+    <li><i></i><h3>Adds the loader</h3><p>An ASI file cannot load itself, so the program downloads Ultimate ASI Loader.</p><code>dinput8.dll</code></li>
+    <li><i></i><h3>Puts the original aside</h3><p>The game file about to be replaced goes into the backup.</p><code>pc/models/cdimages/vehicles.img</code></li>
+    <li><i></i><h3>Puts the files in</h3><p>The mod is in place. Click Play.</p><code>Done</code></li>
+  </ol>
+</section>
 
 <section class="undo">
   <div>
@@ -70,7 +99,7 @@
     <h2>All the mods in one window</h2>
     <p class="lead">Browse GameBanana, Nexus Mods and mods shared by other players. Click Install, and the program unpacks the mod, puts the files in place and adds the missing loader.</p>
   </div>
-  <img class="window" src="../img/search-en.webp" width="1440" height="900" loading="lazy" alt="Searching for GTA IV mods in NotVanilla">
+  <img class="window" src="../img/app/en/gta4-szukaj.webp" width="1440" height="900" loading="lazy" alt="Searching for GTA IV mods in NotVanilla">
   <div class="pair">
     <div>
       <img class="window" src="../img/game-en.webp" width="1120" height="700" loading="lazy" alt="GTA IV screen with the Play and Turn off mods buttons">

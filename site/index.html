@@ -25,7 +25,7 @@
 <a class="skip" href="#main">Przejdź do treści</a>
 <div class="top">
   <header>
-    <a class="brand" href="./"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="#fff" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>NotVanilla</a>
+    <a class="brand" href="./"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--v)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>NotVanilla</a>
     <nav aria-label="Menu">
       <a href="#gry">Gry</a>
       <a href="#pobierz">Pobierz</a>
@@ -38,13 +38,42 @@
     <p class="lead">NotVanilla sam pobiera i instaluje mody do 22 gier, razem z loaderami, których potrzebują. Za darmo, po polsku.</p>
     <div class="get">
       <a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe" data-linux="Pobierz dla Linuksa">Pobierz dla Windows</a>
-      <a href="#pobierz">Inne systemy</a>
+        <a href="#pobierz">Inne systemy</a>
     </div>
   </div>
 </div>
 
 <main id="main">
-<img class="window main-shot" src="img/start.webp" width="1440" height="900" alt="Ekran główny NotVanilla z grą Mafia: The Old Country i okładkami gier">
+<div class="window main-shot app" id="app" data-dir="img/app/pl/">
+  <img src="img/app/pl/mafia-start.webp" width="1440" height="900" alt="Ekran główny NotVanilla z grą Mafia: The Old Country i okładkami gier">
+</div>
+<div class="pick" id="pick" hidden>
+  <p>To prawdziwe ekrany programu. <span class="wide">Klikaj w okno albo wybierz</span><span class="narrow">Wybierz</span> grę:</p>
+  <button type="button" data-game="mafia" aria-pressed="true">Mafia</button>
+  <button type="button" data-game="cyberpunk" aria-pressed="false">Cyberpunk 2077</button>
+  <button type="button" data-game="gta4" aria-pressed="false">GTA IV</button>
+  <button type="button" data-game="rdr2" aria-pressed="false">Red Dead Redemption 2</button>
+  <button type="button" data-game="half-life" aria-pressed="false">Half-Life</button>
+  <i></i>
+  <button type="button" data-screen="start" aria-pressed="true">Start</button>
+  <button type="button" data-screen="szukaj" aria-pressed="false">Szukaj modów</button>
+</div>
+
+<section class="install">
+  <div class="split">
+    <h2><span>Klikasz raz.</span> <span>Resztę robi program.</span></h2>
+    <div>
+      <p class="lead">Tak wygląda instalacja moda do GTA IV, który podmienia auta i potrzebuje loadera.</p>
+      <div class="get"><button class="button" id="install" type="button" data-busy="Instaluję…" data-again="Pokaż jeszcze raz" hidden>Zainstaluj</button></div>
+    </div>
+  </div>
+  <ol class="steps" id="steps">
+    <li><i></i><h3>Rozpoznaje mod</h3><p>Zagląda do archiwum i ustala, gdzie ma trafić każdy plik.</p><code>vehicles.img, handling.asi</code></li>
+    <li><i></i><h3>Dokłada loader</h3><p>Plik ASI sam się nie wczyta, więc program pobiera Ultimate ASI Loader.</p><code>dinput8.dll</code></li>
+    <li><i></i><h3>Odkłada oryginał</h3><p>Plik gry, który zaraz zostanie podmieniony, trafia do kopii.</p><code>pc/models/cdimages/vehicles.img</code></li>
+    <li><i></i><h3>Wrzuca pliki</h3><p>Mod jest na miejscu. Klikasz Graj.</p><code>Gotowe</code></li>
+  </ol>
+</section>
 
 <section class="undo">
   <div>
@@ -70,7 +99,7 @@
     <h2>Wszystkie mody w jednym oknie</h2>
     <p class="lead">Przeglądasz GameBanana, Nexus Mods i mody innych graczy. Klikasz „Zainstaluj”, a program sam rozpakowuje mod, wrzuca pliki na miejsce i dokłada brakujący loader.</p>
   </div>
-  <img class="window" src="img/szukaj.webp" width="1440" height="900" loading="lazy" alt="Wyszukiwarka modów do GTA IV w NotVanilla">
+  <img class="window" src="img/app/pl/gta4-szukaj.webp" width="1440" height="900" loading="lazy" alt="Wyszukiwarka modów do GTA IV w NotVanilla">
   <div class="pair">
     <div>
       <img class="window" src="img/gra.webp" width="1120" height="700" loading="lazy" alt="Ekran GTA IV z przyciskami Graj i Wyłącz mody">
