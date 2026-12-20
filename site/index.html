@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>NotVanilla: menedżer modów do gier</title>
 <meta name="description" content="Instaluje mody razem z potrzebnymi dodatkami i przywraca oryginalne pliki gry. Darmowy program na Windows i Linuksa.">
-<meta name="theme-color" content="#0b0a0c">
+<meta name="theme-color" content="#ff7a3d">
 <link rel="canonical" href="https://rybainformatyk.github.io/notvanilla/">
 <link rel="alternate" hreflang="pl" href="https://rybainformatyk.github.io/notvanilla/">
 <link rel="alternate" hreflang="en" href="https://rybainformatyk.github.io/notvanilla/en/">
@@ -19,114 +19,110 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script src="app.js" type="module"></script>
+<script src="app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
-<header>
-  <a class="brand" href="./"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--brand)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>NotVanilla</a>
-  <nav aria-label="Menu">
-    <a href="#jak">Jak działa</a>
-    <a href="#gry">Gry</a>
-    <a class="keep" href="#pobierz">Pobierz</a>
-    <a href="https://github.com/rybainformatyk/notvanilla">GitHub</a>
-    <a class="keep" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>
-  </nav>
-</header>
-
-<main id="main">
-<section class="hero">
-  <svg class="plain" viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--brand)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>
-  <canvas id="logo" aria-hidden="true"></canvas>
-  <div>
-    <h1>Gra nie musi być vanilla.</h1>
-    <p class="lead">NotVanilla instaluje mody do 22 gier, dokłada brakujące loadery i jednym ruchem przywraca oryginał. Za darmo, na Windows i Linuksa.</p>
+<div class="top">
+  <header>
+    <a class="brand" href="./"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="#fff" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>NotVanilla</a>
+    <nav aria-label="Menu">
+      <a href="#gry">Gry</a>
+      <a href="#pobierz">Pobierz</a>
+      <a href="https://github.com/rybainformatyk/notvanilla">GitHub</a>
+      <a href="en/" hreflang="en" lang="en">English</a>
+    </nav>
+  </header>
+  <div class="hero">
+    <h1><span>Zmień grę modami.</span> <span>Wróć do oryginału, kiedy chcesz.</span></h1>
+    <p class="lead">NotVanilla sam pobiera i instaluje mody do 22 gier, razem z loaderami, których potrzebują. Za darmo, po polsku.</p>
     <div class="get">
       <a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe" data-linux="Pobierz dla Linuksa">Pobierz dla Windows</a>
       <a href="#pobierz">Inne systemy</a>
     </div>
   </div>
-  <div class="mods">
-    <h2>Zmoduj tę stronę</h2>
+</div>
+
+<main id="main">
+<img class="window main-shot" src="img/start.webp" width="1440" height="900" alt="Ekran główny NotVanilla z grą Mafia: The Old Country i okładkami gier">
+
+<section class="undo">
+  <div>
+    <h2>Oryginał zawsze czeka</h2>
+    <p class="lead">Zanim mod podmieni plik gry, NotVanilla odkłada oryginał do kopii. Wyłączasz mody i gra jest taka jak wcześniej, bez pobierania jej od nowa.</p>
+  </div>
+  <div class="demo">
+    <label>Mody w Half-Life <input id="demo" type="checkbox" role="switch" checked></label>
     <ul>
-      <li><label>Złoto <input class="switch" id="m-gold" type="checkbox" role="switch" autocomplete="off"></label></li>
-      <li><label>Brak grawitacji <input class="switch" id="m-float" type="checkbox" role="switch" autocomplete="off"></label></li>
-      <li><label>Wielkie głowy <input class="switch" id="m-heads" type="checkbox" role="switch" autocomplete="off"></label></li>
-      <li><label>Piksele <input class="switch" id="m-pixels" type="checkbox" role="switch" autocomplete="off"></label></li>
+      <li><code>models/v_shotgun.mdl</code> <span class="on">z moda</span><span class="off">oryginał</span></li>
+      <li><code>models/v_9mmhandgun.mdl</code> <span class="on">z moda</span><span class="off">oryginał</span></li>
+      <li><code>sound/weapons/sbarrel1.wav</code> <span class="on">z moda</span><span class="off">oryginał</span></li>
+      <li><code>sprites/640hud7.spr</code> <span>oryginał</span></li>
+      <li class="added"><code>maps/bunker.bsp</code> <span class="on">dodany</span></li>
     </ul>
-    <label class="all">Mody włączone <input class="switch" id="m-all" type="checkbox" role="switch" autocomplete="off" checked></label>
-    <p role="status"><span class="if-modded">Wyłącz, a wróci oryginał. Tak samo działa to w grze.</span><span class="if-vanilla">To jest strona vanilla. Nudno, prawda?</span></p>
+    <p class="on">Trzy pliki podmienione, jeden dodany. Wyłącz i zobacz.</p>
+    <p class="off">Pliki gry są takie jak przed modami.</p>
   </div>
 </section>
 
-<section class="first">
-  <div class="shot"><img src="img/start.webp" width="1440" height="900" alt="Ekran główny NotVanilla z grą Mafia: The Old Country i okładkami gier"></div>
-</section>
-
-<section class="how" id="jak">
-  <h2>Jedno kliknięcie, cztery ruchy</h2>
-  <ol class="steps">
-    <li><h3>Wybierasz mod</h3><p>Z wyszukiwarki albo z pliku na dysku. Program sam rozpoznaje, jak mod jest spakowany i gdzie ma trafić.</p></li>
-    <li><h3>Dochodzi loader</h3><p>Jeśli mod potrzebuje SMAPI, BepInEx czy ASI Loadera, program pobierze go i zainstaluje pierwszy.</p></li>
-    <li><h3>Oryginał idzie do kopii</h3><p>Zanim mod podmieni plik gry, oryginał ląduje w bezpiecznym miejscu.</p></li>
-    <li><h3>Cofasz, kiedy chcesz</h3><p>Usuwasz mod albo wyłączasz wszystkie naraz, a oryginalne pliki wracają tam, gdzie były.</p></li>
-  </ol>
-  <div class="stage" data-step="1" aria-hidden="true">
-    <div class="iso">
-      <div class="plate game"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i class="old"></i></div><b>Gra</b></div>
-      <div class="plate copy"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i class="old"></i></div><b>Kopia</b></div>
-      <div class="plate loader"><b>Loader</b></div>
-      <div class="plate mod"><b>Mod</b></div>
+<section class="find">
+  <div class="split">
+    <h2>Wszystkie mody w jednym oknie</h2>
+    <p class="lead">Przeglądasz GameBanana, Nexus Mods i mody innych graczy. Klikasz „Zainstaluj”, a program sam rozpakowuje mod, wrzuca pliki na miejsce i dokłada brakujący loader.</p>
+  </div>
+  <img class="window" src="img/szukaj.webp" width="1440" height="900" loading="lazy" alt="Wyszukiwarka modów do GTA IV w NotVanilla">
+  <div class="pair">
+    <div>
+      <img class="window" src="img/gra.webp" width="1120" height="700" loading="lazy" alt="Ekran GTA IV z przyciskami Graj i Wyłącz mody">
+      <h3>Od razu wiesz, czy czegoś brakuje</h3>
+      <p>Program sprawdza, czy mody mają wszystko, czego potrzebują. Możesz mieć kilka zestawów modów i przełączać się między nimi.</p>
+    </div>
+    <div>
+      <img class="window" src="img/narzedzia.webp" width="1120" height="700" loading="lazy" alt="Narzędzia NotVanilla: Gra nie działa, Znajdź winny mod, Cofnij zmiany">
+      <h3>Pomaga, gdy gra się psuje</h3>
+      <p>Czyta logi gry, sprawdza pliki i szuka moda, który psuje grę. Ustawienia modów zmieniasz w programie, a każdą zmianę możesz cofnąć.</p>
     </div>
   </div>
 </section>
 
-<section class="more">
-  <h2>Cała reszta też jest w środku</h2>
-  <div class="shot"><img src="img/szukaj.webp" width="1440" height="900" loading="lazy" alt="Wyszukiwarka modów do gry GTA IV w NotVanilla"></div>
-  <ul>
-    <li><h3>Szuka modów za Ciebie</h3><p>Przeglądasz GameBanana, Nexus Mods i mody udostępnione przez innych graczy w jednym oknie.</p></li>
-    <li><h3>Pomaga, gdy gra nie działa</h3><p>Sprawdza pliki, czyta logi gry i szuka moda, który ją psuje.</p></li>
-    <li><h3>Ma zestawy na różne okazje</h3><p>Zapisujesz kilka zestawów modów, przełączasz się między nimi i edytujesz ustawienia moda bez szukania pliku.</p></li>
-  </ul>
-</section>
-
 <section class="games" id="gry">
-  <h2>22 gry</h2>
-  <p class="loads" aria-live="polite">Do tej gry program sam dobierze: <b id="loader" data-none="nic, wystarczą same mody">wybierz grę z listy</b></p>
+  <div class="split">
+    <h2>22 gry i ich loadery</h2>
+    <p class="lead">Pod każdą grą jest to, co program umie do niej doinstalować, gdy mod tego wymaga.</p>
+  </div>
   <ul>
-    <li><button type="button" aria-pressed="false" data-loader="">Half-Life</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="Ultimate ASI Loader, Mod Loader, CLEO">GTA III</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="Ultimate ASI Loader, Mod Loader, CLEO">GTA Vice City</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="Ultimate ASI Loader, Mod Loader, CLEO 5">GTA San Andreas</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="Ultimate ASI Loader, Script Hook, ScriptHookDotNet">GTA IV</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="Ultimate ASI Loader, Script Hook V, ScriptHookVDotNet">GTA V</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="Ultimate ASI Loader, Script Hook RDR2, Lenny’s Mod Loader">Red Dead Redemption 2</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="RED4ext, redscript, TweakXL, ArchiveXL, Codeware, Cyber Engine Tweaks">Cyberpunk 2077</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="">Wiedźmin 3</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="SKSE64">Skyrim SE</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="F4SE">Fallout 4</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="xNVSE">Fallout: New Vegas</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="SFSE">Starfield</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="SMAPI">Stardew Valley</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="BepInEx">Valheim</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="BepInEx">Lethal Company</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="UE4SS">Palworld</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="REFramework">Resident Evil 2</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="REFramework">Resident Evil 4</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="">Hogwarts Legacy</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="">S.T.A.L.K.E.R. 2</button></li>
-    <li><button type="button" aria-pressed="false" data-loader="">Mafia: The Old Country</button></li>
+    <li><b>Half-Life</b>wystarczą same mody</li>
+    <li><b>GTA III</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
+    <li><b>GTA: Vice City</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
+    <li><b>GTA: San Andreas</b>Ultimate ASI Loader, Mod Loader, CLEO 5</li>
+    <li><b>GTA IV</b>Ultimate ASI Loader, Script Hook, ScriptHookDotNet</li>
+    <li><b>GTA V</b>Ultimate ASI Loader, Script Hook V, ScriptHookVDotNet</li>
+    <li><b>Red Dead Redemption 2</b>Ultimate ASI Loader, Script Hook RDR2, Lenny’s Mod Loader</li>
+    <li><b>Cyberpunk 2077</b>RED4ext, redscript, TweakXL, ArchiveXL, Codeware, Cyber Engine Tweaks</li>
+    <li><b>Wiedźmin 3</b>wystarczą same mody</li>
+    <li><b>Skyrim SE</b>SKSE64</li>
+    <li><b>Fallout 4</b>F4SE</li>
+    <li><b>Fallout: New Vegas</b>xNVSE</li>
+    <li><b>Starfield</b>SFSE</li>
+    <li><b>Stardew Valley</b>SMAPI</li>
+    <li><b>Valheim</b>BepInEx</li>
+    <li><b>Lethal Company</b>BepInEx</li>
+    <li><b>Palworld</b>UE4SS</li>
+    <li><b>Resident Evil 2</b>REFramework</li>
+    <li><b>Resident Evil 4</b>REFramework</li>
+    <li><b>Hogwarts Legacy</b>wystarczą same mody</li>
+    <li><b>S.T.A.L.K.E.R. 2</b>wystarczą same mody</li>
+    <li><b>Mafia: The Old Country</b>wystarczą same mody</li>
   </ul>
   <p class="early">To wczesna wersja. Najlepiej sprawdzony jest Half-Life, a dużą część gier testowano tylko na folderach udających grę. Zrób kopię zapisów i <a href="https://github.com/rybainformatyk/notvanilla/issues">zgłoś</a>, jeśli coś nie działa. Inną grę można dodać <a href="https://github.com/rybainformatyk/notvanilla/blob/main/docs/TECHNICZNE.md">plikiem tekstowym</a>.</p>
 </section>
 
 <section class="download" id="pobierz">
-  <h2>Pobierz</h2>
+  <h2>Pobierz NotVanilla</h2>
   <div class="files">
-    <a href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe"><h3>Windows 10 i 11</h3><p>Uruchom instalator. Nie trzeba uprawnień administratora.</p><span>Pobierz instalator .exe</span></a>
-    <a href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb"><h3>Ubuntu, Debian, Mint</h3><p>Otwórz plik albo wpisz <code>sudo apt install ./plik.deb</code>. Od Ubuntu 22.04 i Debiana 12.</p><span>Pobierz .deb</span></a>
-    <a href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".tar.gz"><h3>Inny Linux</h3><p>Rozpakuj i uruchom <code>./install.sh</code>. Tylko systemy 64-bitowe.</p><span>Pobierz .tar.gz</span></a>
+    <div><h3>Windows 10 i 11</h3><p>Uruchom instalator. Nie trzeba uprawnień administratora.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe">Pobierz instalator .exe</a></div>
+    <div><h3>Ubuntu, Debian, Mint</h3><p>Otwórz plik albo wpisz <code>sudo apt install ./plik.deb</code>. Od Ubuntu 22.04 i Debiana 12.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb">Pobierz .deb</a></div>
+    <div><h3>Inny Linux</h3><p>Rozpakuj i uruchom <code>./install.sh</code>. Tylko systemy 64-bitowe.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".tar.gz">Pobierz .tar.gz</a></div>
   </div>
   <p class="note">Instalator nie ma płatnego podpisu, więc Windows może pokazać ostrzeżenie SmartScreen. Wybierz wtedy „Więcej informacji”, a potem „Uruchom mimo to”. Sumy kontrolne plików są przy wydaniu.</p>
 </section>
@@ -134,21 +130,23 @@
 <section class="safety">
   <h2>Zanim zaczniesz</h2>
   <ul>
-    <li><b>Mod to często kod.</b> Może mieć pełny dostęp do komputera, więc instaluj tylko te, którym ufasz.</li>
-    <li><b>Wyłącz mody przed grą online.</b> Wiele gier karze za nie banem.</li>
-    <li><b>Program nie ma konta ani telemetrii.</b> Łączy się z serwisami z modami, GitHubem i Steamem, gdy czegoś od nich potrzebuje.</li>
-    <li><b>Sieć graczy jest domyślnie wyłączona.</b> Po jej włączeniu osoby wymieniające ten sam plik widzą nawzajem swój adres IP.</li>
+    <li><b>Mod to często kod</b> Może mieć pełny dostęp do komputera, więc instaluj tylko te, którym ufasz.</li>
+    <li><b>Wyłącz mody przed grą online</b> Wiele gier karze za nie banem.</li>
+    <li><b>Bez konta i telemetrii</b> Program łączy się z serwisami z modami, GitHubem i Steamem, gdy czegoś od nich potrzebuje.</li>
+    <li><b>Sieć graczy jest domyślnie wyłączona</b> Po jej włączeniu osoby wymieniające ten sam plik widzą nawzajem swój adres IP.</li>
   </ul>
 </section>
 </main>
 
 <footer>
   <div>
-    Zrobione przez
-    <img class="if-modded" src="img/pineapple-ciemne.svg" alt="Pineapple">
-    <img class="if-vanilla" src="img/pineapple-jasne.svg" alt="Pineapple">
+    <p class="weak">Zrobione przez</p>
+    <img src="img/pineapple-ciemne.svg" alt="Pineapple" width="260">
   </div>
-  <p class="legal">Kod jest na licencji <a href="https://github.com/rybainformatyk/notvanilla/blob/main/LICENSE">GPL-3.0</a>: jeśli rozpowszechniasz zmienioną wersję, udostępnij jej kod. NotVanilla nie jest powiązana z wydawcami gier ani z serwisami z modami. Okładki gier i obrazki modów należą do ich właścicieli.</p>
+  <div>
+    <p>Kod jest na licencji <a href="https://github.com/rybainformatyk/notvanilla/blob/main/LICENSE">GPL-3.0</a>: jeśli rozpowszechniasz zmienioną wersję, udostępnij jej kod.</p>
+    <small>NotVanilla nie jest powiązana z wydawcami gier ani z serwisami z modami. Okładki gier i obrazki modów należą do ich właścicieli.</small>
+  </div>
 </footer>
 </body>
 </html>
