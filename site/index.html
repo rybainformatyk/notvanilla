@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>NotVanilla: menedżer modów do gier</title>
-<meta name="description" content="Instaluje mody razem z potrzebnymi dodatkami i przywraca oryginalne pliki gry. Darmowy program na Windows i Linuksa.">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="description" content="Nowe auta, misje, bronie i grafika w grach, które już masz. NotVanilla instaluje mody za Ciebie i przywraca oryginał, kiedy chcesz. Za darmo na Windows i Linuksa.">
+<meta name="theme-color" content="#06171c">
 <link rel="canonical" href="https://rybainformatyk.github.io/notvanilla/">
 <link rel="alternate" hreflang="pl" href="https://rybainformatyk.github.io/notvanilla/">
 <link rel="alternate" hreflang="en" href="https://rybainformatyk.github.io/notvanilla/en/">
 <link rel="icon" href="img/nv.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NotVanilla: menedżer modów do gier">
-<meta property="og:description" content="Instaluje mody razem z potrzebnymi dodatkami i przywraca oryginalne pliki gry. Darmowy program na Windows i Linuksa.">
+<meta property="og:description" content="Nowe auta, misje, bronie i grafika w grach, które już masz. NotVanilla instaluje mody za Ciebie i przywraca oryginał, kiedy chcesz. Za darmo na Windows i Linuksa.">
 <meta property="og:url" content="https://rybainformatyk.github.io/notvanilla/">
 <meta property="og:image" content="https://rybainformatyk.github.io/notvanilla/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
 <header>
-  <a class="brand" href="./" aria-label="NotVanilla"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--brand)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg><span>NotVanilla</span></a>
+  <a class="brand" href="./" aria-label="NotVanilla"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="#ff7a3d" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg><span>NotVanilla</span></a>
   <nav aria-label="Menu">
     <a class="extra" href="#funkcje">Funkcje</a>
     <a class="extra" href="#gry">Gry</a>
@@ -44,8 +44,8 @@
     <ul><li><img src="img/wall/pl/half-life-szukaj.webp" width="800" height="500" alt=""></li><li><img src="img/wall/pl/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="img/wall/pl/gta4-start.webp" width="800" height="500" alt=""></li><li><img src="img/wall/pl/rdr2-start.webp" width="800" height="500" alt=""></li><li><img src="img/wall/pl/half-life-szukaj.webp" width="800" height="500" alt=""></li><li><img src="img/wall/pl/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="img/wall/pl/gta4-start.webp" width="800" height="500" alt=""></li><li><img src="img/wall/pl/rdr2-start.webp" width="800" height="500" alt=""></li></ul>
   </div>
   <div>
-    <h1>Mody do gier, które instalują się same</h1>
-    <p>Wybierasz mod, a NotVanilla dokłada loadery, pilnuje plików i&nbsp;w&nbsp;każdej chwili przywraca oryginał.</p>
+    <h1><span>Znasz grę na pamięć?</span> <span>To ją zmień.</span></h1>
+    <p>Nowe auta, misje, bronie i&nbsp;grafika w&nbsp;grach, które już masz. NotVanilla instaluje mody za Ciebie, a&nbsp;gdy Ci się znudzą, przywraca oryginał.</p>
     <div class="get">
       <a class="button" id="main-download" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe" data-linux="Pobierz dla Linuksa">Pobierz dla Windows</a>
       <a class="button quiet" href="#pobierz" data-linux="Wersja na Windows">Wersja na Linuksa</a>
@@ -56,13 +56,13 @@
 
 <div class="tiles" id="funkcje">
   <section class="tile">
-    <h3>Wszystkie mody w jednym miejscu</h3>
-    <p>Szukasz naraz w GameBanana, Nexus Mods i wśród modów innych graczy.</p>
+    <h3>Wybierz, co dziś zmieniasz</h3>
+    <p>Tysiące modów z GameBanana, Nexus Mods i od innych graczy, w jednym oknie. Klikasz „Zainstaluj” i wracasz do grania.</p>
     <img src="img/szukaj.webp" width="1440" height="900" loading="lazy" alt="Wyszukiwarka modów do GTA IV w NotVanilla">
   </section>
-  <section class="tile">
-    <h3>Jeden przycisk i gra jest czysta</h3>
-    <p>Zanim mod podmieni plik, oryginał trafia do kopii. Wyłącz mody i zobacz.</p>
+  <section class="tile switch">
+    <h3>Kombinuj bez strachu o grę</h3>
+    <p>Oryginalne pliki leżą w kopii. Jeden przełącznik i znowu masz czystą vanillę. Sprawdź tutaj.</p>
     <div class="demo">
       <label>Mody w Half-Life <input id="demo" type="checkbox" role="switch" checked></label>
       <ul>
@@ -75,8 +75,8 @@
     </div>
   </section>
   <section class="tile">
-    <h3>Sam dokłada loadery</h3>
-    <p>Przykład: mod do GTA IV, który podmienia auta i ma plik ASI.</p>
+    <h3>Zapomnij o poradnikach na pół godziny</h3>
+    <p>Nie musisz wiedzieć, co to loader ani gdzie wrzucić pliki. Tak wygląda instalacja nowych aut w GTA IV:</p>
     <ol class="steps">
       <li>Rozpoznaje, co jest w archiwum<code>vehicles.img, handling.asi</code></li>
       <li>Pobiera Ultimate ASI Loader, bo mod go potrzebuje<code>dinput8.dll</code></li>
@@ -85,13 +85,13 @@
     </ol>
   </section>
   <section class="tile">
-    <h3>Znajduje mod, który psuje grę</h3>
-    <p>Czyta logi, sprawdza pliki i cofa zmiany. Ustawienia modów zmieniasz bez szukania plików.</p>
+    <h3>Gra się sypie? Znajdź winnego</h3>
+    <p>Program czyta logi gry, sprawdza pliki i pomaga wskazać mod, przez który nie działa. Każdą zmianę możesz cofnąć.</p>
     <img src="img/narzedzia.webp" width="1120" height="700" loading="lazy" alt="Narzędzia NotVanilla: Gra nie działa, Znajdź winny mod, Cofnij zmiany">
   </section>
   <section class="tile full" id="gry">
-    <h2>Działa z 22 grami</h2>
-    <p>Pod nazwą gry jest to, co program umie do niej doinstalować.</p>
+    <h2>Masz którąś z tych gier?</h2>
+    <p>NotVanilla obsługuje 22 gry. Pod nazwą jest to, co sam do nich dołoży, jeśli mod tego wymaga.</p>
     <ul class="games">
       <li><b>Half-Life</b>wystarczą same mody</li>
       <li><b>GTA III</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
@@ -121,7 +121,8 @@
 </div>
 
 <section class="download" id="pobierz">
-  <h2>Pobierz za darmo</h2>
+  <h2>Zagraj dziś po swojemu</h2>
+  <p class="lead">Za darmo, bez konta i bez reklam.</p>
   <div class="files">
     <div class="tile"><h3>Windows 10 i 11</h3><p>Uruchom instalator. Nie trzeba uprawnień administratora.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe">Pobierz instalator .exe</a></div>
     <div class="tile"><h3>Ubuntu, Debian, Mint</h3><p>Otwórz plik albo wpisz <code>sudo apt install ./plik.deb</code>. Od Ubuntu 22.04 i Debiana 12.</p><a class="button quiet" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb">Pobierz .deb</a></div>

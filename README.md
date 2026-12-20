@@ -5,7 +5,9 @@
 <h1 align="center">NotVanilla</h1>
 
 <p align="center">
-  Menedżer modów do gier: instaluje mod razem z tym, czego potrzebuje, i potrafi wszystko cofnąć.<br>
+  <b>Znasz grę na pamięć? To ją zmień.</b><br>
+  Nowe auta, misje, bronie i grafika w grach, które już masz. NotVanilla instaluje mody za Ciebie,<br>
+  a gdy Ci się znudzą, przywraca oryginał. Za darmo, bez konta i bez reklam.<br><br>
   <a href="https://github.com/rybainformatyk/notvanilla/releases/latest"><b>Pobierz dla Windows i Linuksa</b></a>
   · <a href="https://rybainformatyk.github.io/notvanilla/">Strona programu</a>
   · <a href="#english">English</a>
@@ -55,6 +57,8 @@ Własną grę można dodać plikiem tekstowym, bez programowania ([opis technicz
 - Mody w grze online mogą skończyć się banem. Przed taką grą wyłącz je w programie.
 
 ## English
+
+**Know the game by heart? Change it.** New cars, missions, weapons and graphics in games you already own.
 
 NotVanilla is a game mod manager for Windows and Linux. It installs mods together with the loaders they need, keeps
 copies of the original game files and puts them back when you remove a mod. It searches GameBanana, Nexus Mods and,

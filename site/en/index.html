@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>NotVanilla: a mod manager for games</title>
-<meta name="description" content="Installs mods together with whatever they need and puts the original game files back. Free, for Windows and Linux.">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="description" content="New cars, missions, weapons and graphics in games you already own. NotVanilla installs the mods for you and restores the original whenever you want. Free for Windows and Linux.">
+<meta name="theme-color" content="#06171c">
 <link rel="canonical" href="https://rybainformatyk.github.io/notvanilla/en/">
 <link rel="alternate" hreflang="pl" href="https://rybainformatyk.github.io/notvanilla/">
 <link rel="alternate" hreflang="en" href="https://rybainformatyk.github.io/notvanilla/en/">
 <link rel="icon" href="../img/nv.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NotVanilla: a mod manager for games">
-<meta property="og:description" content="Installs mods together with whatever they need and puts the original game files back. Free, for Windows and Linux.">
+<meta property="og:description" content="New cars, missions, weapons and graphics in games you already own. NotVanilla installs the mods for you and restores the original whenever you want. Free for Windows and Linux.">
 <meta property="og:url" content="https://rybainformatyk.github.io/notvanilla/en/">
 <meta property="og:image" content="https://rybainformatyk.github.io/notvanilla/img/og-en.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-  <a class="brand" href="./" aria-label="NotVanilla"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--brand)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg><span>NotVanilla</span></a>
+  <a class="brand" href="./" aria-label="NotVanilla"><svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="#ff7a3d" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg><span>NotVanilla</span></a>
   <nav aria-label="Menu">
     <a class="extra" href="#features">Features</a>
     <a class="extra" href="#games">Games</a>
@@ -44,8 +44,8 @@
     <ul><li><img src="../img/wall/en/half-life-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/gta4-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/half-life-szukaj.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/cyberpunk-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/gta4-start.webp" width="800" height="500" alt=""></li><li><img src="../img/wall/en/rdr2-start.webp" width="800" height="500" alt=""></li></ul>
   </div>
   <div>
-    <h1>Game mods that install themselves</h1>
-    <p>Pick a mod and NotVanilla adds the loaders, looks after the files and puts the original back whenever you want.</p>
+    <h1><span>Know the game by heart?</span> <span>Change it.</span></h1>
+    <p>New cars, missions, weapons and graphics in games you already own. NotVanilla installs the mods for you and brings the original back when you get bored.</p>
     <div class="get">
       <a class="button" id="main-download" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe" data-linux="Download for Linux">Download for Windows</a>
       <a class="button quiet" href="#download" data-linux="Windows version">Linux version</a>
@@ -56,13 +56,13 @@
 
 <div class="tiles" id="features">
   <section class="tile">
-    <h3>All the mods in one place</h3>
-    <p>Look through GameBanana, Nexus Mods and mods shared by other players.</p>
+    <h3>Pick what you change today</h3>
+    <p>Thousands of mods from GameBanana, Nexus Mods and other players, in one window. Click Install and get back to playing.</p>
     <img src="../img/search-en.webp" width="1440" height="900" loading="lazy" alt="Searching for GTA IV mods in NotVanilla">
   </section>
-  <section class="tile">
-    <h3>One switch and the game is clean</h3>
-    <p>Before a mod replaces a file, the original goes into a backup. Turn the mods off and see.</p>
+  <section class="tile switch">
+    <h3>Experiment without fear</h3>
+    <p>The original files are kept in a backup. One switch and you are back to plain vanilla. Try it here.</p>
     <div class="demo">
       <label>Mods in Half-Life <input id="demo" type="checkbox" role="switch" checked></label>
       <ul>
@@ -75,8 +75,8 @@
     </div>
   </section>
   <section class="tile">
-    <h3>Adds the loaders itself</h3>
-    <p>For example, a GTA IV mod that replaces cars and has an ASI file.</p>
+    <h3>Forget half-hour tutorials</h3>
+    <p>You do not need to know what a loader is or where the files go. This is how new cars get into GTA IV:</p>
     <ol class="steps">
       <li>Recognizes what is in the archive<code>vehicles.img, handling.asi</code></li>
       <li>Downloads Ultimate ASI Loader, because the mod needs it<code>dinput8.dll</code></li>
@@ -85,13 +85,13 @@
     </ol>
   </section>
   <section class="tile">
-    <h3>Finds the mod that breaks the game</h3>
-    <p>Reads the logs, checks the files and undoes changes. Edit mod settings without hunting for files.</p>
+    <h3>Game crashing? Find the culprit</h3>
+    <p>The program reads the game’s logs, checks the files and helps point to the mod that breaks it. You can undo any change.</p>
     <img src="../img/tools-en.webp" width="1120" height="700" loading="lazy" alt="NotVanilla tools: Game not working, Find the faulty mod, Undo changes">
   </section>
   <section class="tile full" id="games">
-    <h2>Works with 22 games</h2>
-    <p>Under each name is what the program can add to that game.</p>
+    <h2>Do you own any of these?</h2>
+    <p>NotVanilla supports 22 games. Under each name is what it adds by itself when a mod needs it.</p>
     <ul class="games">
       <li><b>Half-Life</b>no loader needed</li>
       <li><b>GTA III</b>Ultimate ASI Loader, Mod Loader, CLEO</li>
@@ -121,7 +121,8 @@
 </div>
 
 <section class="download" id="download">
-  <h2>Download for free</h2>
+  <h2>Play it your way today</h2>
+  <p class="lead">Free, with no account and no ads.</p>
   <div class="files">
     <div class="tile"><h3>Windows 10 and 11</h3><p>Run the installer. No administrator rights needed.</p><a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe">Download .exe installer</a></div>
     <div class="tile"><h3>Ubuntu, Debian, Mint</h3><p>Open the file or run <code>sudo apt install ./file.deb</code>. Ubuntu 22.04, Debian 12 or newer.</p><a class="button quiet" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb">Download .deb</a></div>
