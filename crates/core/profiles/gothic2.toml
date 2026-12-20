@@ -1,0 +1,43 @@
+id = "gothic2"
+name = "Gothic II"
+steam_app_id = 39510
+gamebanana_id = 5278
+nexus = { domain = "gothic2", id = 2006 }
+exe = ["System/Gothic2.exe"]
+saves = ["{game}/Saves"]
+protected = [
+    "System/GothicStarter.exe",
+    "Data/Anims.vdf", "Data/Anims_Addon.vdf",
+    "Data/Meshes.vdf", "Data/Meshes_Addon.vdf",
+    "Data/Sounds.vdf", "Data/Sounds_Addon.vdf",
+    "Data/Textures.vdf", "Data/Textures_Addon.vdf",
+    "Data/Worlds.vdf", "Data/Worlds_Addon.vdf",
+]
+code_dirs = ["System/Autorun"]
+log_dirs = ["{game}/System"]
+
+[layout]
+content_dirs = ["Data", "System", "_work"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+skip = ["System/Gothic.ini"]
+
+[layout.folders]
+ModVDF = "Data/ModVDF"
+Autorun = "System/Autorun"
+GD3D11 = "System/GD3D11"
+
+# Gra sama wczytuje każdy plik VDF z folderu Data, a duże modyfikacje wybiera się w GothicStarterze.
+[layout.extensions]
+vdf = "Data"
+mod = "Data/ModVDF"
+dll = "System"
+ini = "System"
+
+[[layout.frameworks]]
+dir = "Data/ModVDF"
+note = "To osobna modyfikacja. Uruchom System/GothicStarter.exe w folderze gry i wybierz ją z listy."
+
+[[layout.frameworks]]
+dir = "System/Autorun"
+note = "Ten mod wymaga poprawki Union. Na Steamie włączysz ją w Warsztacie gry Gothic II."

@@ -46,6 +46,8 @@ pub enum SkipReason {
     OtherGame,
     /// Plik źródłowy mapy lub modelu.
     Source,
+    /// Część moda dla innej odmiany gry.
+    OtherEdition,
     Unknown,
 }
 
@@ -57,6 +59,7 @@ impl fmt::Display for SkipReason {
             Self::PlayerData => "ustawienia lub zapisy gracza",
             Self::OtherGame => "należy do gry, której tu nie ma",
             Self::Source => "plik źródłowy, zbędny w grze",
+            Self::OtherEdition => "wersja dla innej odmiany gry",
             Self::Unknown => "nie wiem, gdzie go umieścić",
         })
     }
@@ -120,6 +123,22 @@ pub fn analyze(
         )));
     }
 
+    let editions = layout.editions.as_ref();
+    let foreign = |path: &str| editions.is_some_and(|e| e.is_foreign(path, root));
+    if let Some(editions) = editions {
+        // Część autorów podaje odmianę tylko w nazwie archiwum.
+        let named = foreign(fallback_dir) && !paths.iter().any(|p| editions.is_named(p.as_str()));
+        let dlls = || paths.iter().filter(|p| extension(p) == "dll");
+        if named || (dlls().next().is_some() && dlls().all(|p| foreign(p.as_str()))) {
+            let (own, other) = editions.names(root);
+            return Err(Error::Package(format!(
+                "ten mod jest do odmiany {} gry, a masz zainstalowaną {}; pobierz drugi plik moda",
+                other.to_uppercase(),
+                own.to_uppercase()
+            )));
+        }
+    }
+
     let mut draft = Draft::default();
     let standalone = find_standalone(&paths, layout, fallback_dir)?;
     if let [(marker, _, _)] = standalone.as_slice() {
@@ -148,6 +167,7 @@ pub fn analyze(
     let mut sources: BTreeMap<String, &RelPath> = BTreeMap::new();
     for path in &paths {
         let place = match placer.place(path) {
+            Place::Game(_) if foreign(path.as_str()) => Place::Skip(SkipReason::OtherEdition),
             Place::Game(to) if profile.is_protected(&to) => Place::Skip(SkipReason::Protected),
             Place::Game(to) if layout.is_skipped(&to) => Place::Skip(SkipReason::PlayerData),
             place => place,

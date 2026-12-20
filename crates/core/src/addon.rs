@@ -10,7 +10,7 @@ use crate::engine::extension;
 use crate::error::{Error, IoContext, Result};
 use crate::manifest::{self, FileRule, Manifest};
 use crate::package::{Contents, Package};
-use crate::profile::Addon;
+use crate::profile::{Addon, GameProfile};
 use crate::relpath::RelPath;
 
 /// Czytamy tylko to, co potrzebne w grze.
@@ -67,7 +67,14 @@ pub fn is_inside(path: &Path, addon: &Addon, bits: Option<u8>) -> bool {
 }
 
 /// Robi z archiwum autora paczkę, którą można zainstalować i odinstalować jak mod.
-pub fn package(path: &Path, addon: &Addon, version: Version, game: &str) -> Result<Package> {
+pub fn package(
+    path: &Path,
+    addon: &Addon,
+    version: Version,
+    profile: &GameProfile,
+    root: &Path,
+) -> Result<Package> {
+    let editions = profile.layout.as_ref().and_then(|l| l.editions.as_ref());
     let mut contents = open(path, addon)?;
     let base = base_of(&contents, addon)
         .ok_or_else(|| Error::Package(format!("w archiwum nie ma programu {}", addon.name)))?;
@@ -82,7 +89,8 @@ pub fn package(path: &Path, addon: &Addon, version: Version, game: &str) -> Resu
                 let is_marker = p.key() == addon.marker.key();
                 let useless =
                     SKIPPED.contains(&extension(p).as_str()) || p.key().starts_with("src/");
-                is_marker || !useless
+                let foreign = editions.is_some_and(|e| e.is_foreign(p.as_str(), root));
+                (is_marker || !useless) && !foreign
             })
             .map(|path| FileRule {
                 from: path.clone(),
@@ -103,7 +111,7 @@ pub fn package(path: &Path, addon: &Addon, version: Version, game: &str) -> Resu
         description: String::new(),
         license: Some(addon.license.clone()).filter(|l| !l.is_empty()),
         homepage: Some(addon.page.clone()),
-        games: vec![game.to_owned()],
+        games: vec![profile.id.clone()],
         files,
         requires: Vec::new(),
         conflicts: Vec::new(),

@@ -60,6 +60,18 @@ impl Game {
 
     /// Polecenie uruchamiające grę; `None`, gdy nie umiemy tego zrobić.
     fn launcher(&self) -> Option<Command> {
+        // Frosty dokłada mody do gry w chwili uruchomienia; bez modów wystarczy zwykły start.
+        if let Some(rule) = &self.profile.frosty
+            && let Some(program) = rule.exe.find_in(&self.root)
+            && cfg!(windows)
+            && !rule.mods(&self.root).is_empty()
+        {
+            let mut command = Command::new(&program);
+            // Frosty szuka swoich plików w bieżącym folderze.
+            command.current_dir(program.parent().unwrap_or(&self.root));
+            command.args(["-launch", &rule.pack]);
+            return Some(command);
+        }
         // Skyrim i Fallout wczytują rozszerzenia tylko przez osobny program.
         let mut loaders = self.profile.launchers.iter();
         if let Some(loader) = loaders.find_map(|exe| exe.find_in(&self.root))
@@ -1381,6 +1393,47 @@ mod tests {
         let command = other.launcher().unwrap();
         assert_eq!(command.get_program(), dir.path().join(exe).as_os_str());
         assert_eq!(command.get_current_dir(), Some(dir.path()));
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn frosty_starts_the_game_only_with_mods() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut unbound = game(dir.path());
+        let profiles = Profiles::builtin().unwrap();
+        unbound.profile = profiles.get("nfs-unbound").unwrap().clone();
+        let mods = dir.path().join("FrostyModManager/Mods/NeedForSpeedUnbound");
+        fs::create_dir_all(&mods).unwrap();
+        fs::write(dir.path().join("NeedForSpeedUnbound.exe"), "x").unwrap();
+        fs::write(
+            dir.path().join("FrostyModManager/FrostyModManager.exe"),
+            "x",
+        )
+        .unwrap();
+        let program = || unbound.launcher().unwrap().get_program().to_owned();
+        assert!(
+            program()
+                .to_string_lossy()
+                .ends_with("NeedForSpeedUnbound.exe")
+        );
+
+        fs::write(mods.join("a.fbmod"), "x").unwrap();
+        let command = unbound.launcher().unwrap();
+        assert!(
+            program()
+                .to_string_lossy()
+                .ends_with("FrostyModManager.exe")
+        );
+        assert_eq!(
+            command.get_args().collect::<Vec<_>>(),
+            ["-launch", "NotVanilla"]
+        );
+        assert!(
+            command
+                .get_current_dir()
+                .unwrap()
+                .ends_with("FrostyModManager")
+        );
     }
 
     #[test]

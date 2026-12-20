@@ -726,7 +726,7 @@ fn loader_must_match_the_game() {
     let mut engine = fixture.engine();
     let package = |path: &Path| {
         let version = addon::version_of("v10");
-        addon::package(path, addon, version, "gta4").unwrap()
+        addon::package(path, addon, version, &profile, &fixture.game()).unwrap()
     };
     let options = InstallOptions::default();
     let refused = engine.install(&mut package(&wrong), options);
@@ -788,7 +788,8 @@ fn plugin_code_reveals_needed_addons() {
             write(&archive.join(rule.from.as_str()), "x");
         }
         let version = addon::version_of("v1");
-        let mut package = addon::package(&archive, addon, version, "gta4").unwrap();
+        let mut package =
+            addon::package(&archive, addon, version, &profile, &fixture.game()).unwrap();
         engine.install(&mut package, OVERWRITE).unwrap();
     }
     assert!(engine.missing_for_installed().is_empty());
@@ -815,7 +816,7 @@ fn addon_is_installed_once_and_protected_by_the_mod() {
     assert!(addon::is_inside(&archive, addon, None));
     assert!(!addon::is_inside(&fixture.game(), addon, None));
     let version = addon::version_of("v10.1.4");
-    let mut loader = addon::package(&archive, addon, version, "gta4").unwrap();
+    let mut loader = addon::package(&archive, addon, version, &profile, &fixture.game()).unwrap();
     engine
         .install(&mut loader, InstallOptions::default())
         .unwrap();

@@ -110,6 +110,8 @@ impl Engine {
             self.sync_settings(),
             self.sync_copies(),
             self.sync_bindings(),
+            self.remove_leftovers(),
+            self.sync_frosty(),
         ];
         results.into_iter().collect()
     }
@@ -227,6 +229,19 @@ impl Engine {
                 }
             } else if setting.file.starts_with("{game}") && file.lines == [setting.entry()] {
                 // Plik z samym naszym wpisem to nasz plik, a gra ma wrócić do stanu sprzed modów.
+                fs::remove_file(&path).context(|| format!("usuwanie {}", path.display()))?;
+            }
+        }
+        Ok(())
+    }
+
+    fn remove_leftovers(&self) -> Result<()> {
+        for rule in &self.profile.leftovers {
+            let ours = self.state.files.contains_key(&rule.file.key());
+            if let Some(path) = rule.file.find_in(&self.root)
+                && !ours
+                && !self.has_active(&rule.when)
+            {
                 fs::remove_file(&path).context(|| format!("usuwanie {}", path.display()))?;
             }
         }

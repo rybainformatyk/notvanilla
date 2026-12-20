@@ -169,6 +169,7 @@ Grę wybiera się opcją `--game gta4` albo `--path "folder gry"`. Gry spoza Ste
 - Half-Life, GTA III, Vice City, San Andreas, IV, V Legacy, V Enhanced, RDR 2 i Cyberpunk 2077,
 - Skyrim Special Edition (SKSE), Fallout 4 (F4SE), Fallout: New Vegas (xNVSE) i Starfield (SFSE),
 - Stardew Valley (SMAPI), Valheim i Lethal Company (BepInEx), Palworld (UE4SS),
+- ASTRONEER (UE4SS i AutoIntegrator), Schedule I (MelonLoader), Gothic II, Need for Speed Unbound (Frosty Mod Manager),
 - Resident Evil 2 i 4 (REFramework),
 - Wiedźmin 3, Hogwarts Legacy, S.T.A.L.K.E.R. 2 i Mafia: The Old Country.
 
@@ -183,9 +184,15 @@ Część gier pomija mody bez zmiany w ich plikach. Program robi to sam przy ins
 | Wiedźmin 3 (wersja 4.x) | dopisuje menu modów do `dx11filelist.txt` i `dx12filelist.txt` |
 | Resident Evil 2 i 4 | włącza w REFramework podmianę plików z folderu `natives` |
 | Stardew Valley | kopiuje `Stardew Valley.deps.json` dla SMAPI, jak jego instalator |
+| ASTRONEER | usuwa plik `999-AstroModIntegrator_P.pak`, gdy nie działa żaden mod |
+| Need for Speed Unbound | wpisuje mody do zestawu `NotVanilla` w ustawieniach Frosty (`%LOCALAPPDATA%\Frosty`) |
 
 Wpisy na listach i kopie znikają razem z modami. Ustawienia INI zostają, bo bez plików modów nic nie zmieniają.
 Wiedźmin 3: mody sprzed wersji Remastered (5.x, wrzesień 2026) mogą w niej nie działać. Skryptów zmienianych przez dwa mody i wpisów do `input.settings` program nie łączy.
+Schedule I: program wybiera z archiwum pliki dla zainstalowanej odmiany gry (IL2CPP albo Mono), jeśli autor podał ją w nazwie.
+ASTRONEER: AutoIntegrator sam aktualizuje swój program łączący mody z GitHuba autora.
+Gothic II: poprawkę Union trzeba włączyć w Warsztacie Steam, a duże modyfikacje (`.mod`) uruchamia się przez `GothicStarter.exe`.
+Need for Speed Unbound: mody działają tylko w Windows. Klucz do gry pobiera się ze strony Nexus Mods, a grę wybiera w oknie Frosty przy każdym starcie. Folder `ModData` z połączonymi modami zostaje w grze, dopóki się go nie usunie; bez Frosty gra go nie czyta.
 Resident Evil: mody w postaci plików `.pak` trzeba na razie wgrać ręcznie.
 
 Profile są w `crates/core/profiles`. Własny profil (plik `.toml` w tym samym formacie)

@@ -43,7 +43,8 @@ w `SHA256SUMS.txt` przy wydaniu.
 
 Half-Life, GTA III, Vice City, San Andreas, IV i V, Red Dead Redemption 2, Cyberpunk 2077, Wiedźmin 3, Skyrim SE,
 Fallout 4, Fallout: New Vegas, Starfield, Stardew Valley, Valheim, Lethal Company, Palworld, Resident Evil 2 i 4,
-Hogwarts Legacy, S.T.A.L.K.E.R. 2 oraz Mafia: The Old Country.
+Hogwarts Legacy, S.T.A.L.K.E.R. 2, Mafia: The Old Country, ASTRONEER, Schedule I, Gothic II
+oraz Need for Speed Unbound.
 
 To wczesna wersja. Najlepiej sprawdzony jest Half-Life, a dużą część gier testowano tylko na folderach udających grę.
 Zrób kopię zapisów i [zgłoś](https://github.com/rybainformatyk/notvanilla/issues), jeśli coś nie działa.

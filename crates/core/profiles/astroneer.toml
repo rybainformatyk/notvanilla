@@ -1,0 +1,77 @@
+id = "astroneer"
+name = "ASTRONEER"
+steam_app_id = 361420
+gamebanana_id = 22613
+nexus = { domain = "astroneer", id = 1955 }
+exe = ["Astro/Binaries/Win64/Astro-Win64-Shipping.exe"]
+saves = ["{local}/Astro/Saved/SaveGames"]
+log_dirs = ["{game}/Astro/Binaries/Win64/ue4ss"]
+loaders = ["Astro/Binaries/Win64/dwmapi.dll"]
+code_dirs = ["Astro/Binaries/Win64/ue4ss/Mods"]
+protected = ["Astro/Content/Paks/*"]
+
+# AutoIntegrator łączy mody w ten plik przy starcie gry. Bez modów gra nie może go wczytać.
+[[leftovers]]
+file = "Astro/Content/Paks/LogicMods/999-AstroModIntegrator_P.pak"
+when = "Astro/Content/Paks/LogicMods"
+
+[layout]
+content_dirs = ["Astro"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[layout.folders]
+LogicMods = "Astro/Content/Paks/LogicMods"
+ue4ss = "Astro/Binaries/Win64/ue4ss"
+
+[layout.extensions]
+pak = "Astro/Content/Paks/LogicMods"
+
+[[layout.mod_folders]]
+contains = "Scripts/main.lua"
+dir = "Astro/Binaries/Win64/ue4ss/Mods"
+
+[[layout.mod_folders]]
+contains = "dlls/main.dll"
+dir = "Astro/Binaries/Win64/ue4ss/Mods"
+
+[[layout.frameworks]]
+dir = "Astro/Binaries/Win64/ue4ss"
+file = "Astro/Binaries/Win64/dwmapi.dll"
+addon = "dodatek.ue4ss"
+note = "Ten mod wymaga UE4SS, którego nie ma w grze."
+
+[[layout.frameworks]]
+dir = "Astro/Content/Paks/LogicMods"
+file = "Astro/Binaries/Win64/ue4ss/Mods/AutoIntegrator/dlls/main.dll"
+addon = "dodatek.autointegrator"
+note = "Ten mod wymaga dodatku AutoIntegrator, którego nie ma w grze."
+
+# Wydanie autora AutoIntegratora, które sam sprawdza z ASTRONEER.
+[[addons]]
+id = "dodatek.ue4ss"
+name = "UE4SS"
+file = "Astro/Binaries/Win64/dwmapi.dll"
+marker = "dwmapi.dll"
+files = [
+    { from = "dwmapi.dll", to = "Astro/Binaries/Win64/dwmapi.dll" },
+    { from = "ue4ss", to = "Astro/Binaries/Win64/ue4ss" },
+]
+github = "atenfyr/RE-UE4SS"
+asset = "UE4SS_v*.zip"
+known = { tag = "latest", file = "UE4SS_v4.0.0.zip", size = 8758662, sha256 = "e2e27c5e1d9901d689215dd3db51d6d52659a78756d459146eddfa7c1dc9516a" }
+page = "https://github.com/atenfyr/RE-UE4SS/releases"
+license = "MIT"
+
+[[addons]]
+id = "dodatek.autointegrator"
+name = "AutoIntegrator"
+file = "Astro/Binaries/Win64/ue4ss/Mods/AutoIntegrator/dlls/main.dll"
+marker = "mod/dlls/main.dll"
+files = [{ from = "mod", to = "Astro/Binaries/Win64/ue4ss/Mods/AutoIntegrator" }]
+github = "atenfyr/AutoIntegrator"
+asset = "atenfyr-AutoIntegrator-*.zip"
+known = { tag = "1.0.11", file = "atenfyr-AutoIntegrator-1.0.11.zip", size = 4581378, sha256 = "e625035032cb47985bd5616a574b5e741f67d1382ea979ff40139f4dae18da96" }
+page = "https://github.com/atenfyr/AutoIntegrator/releases"
+license = "MIT"
+requires = ["dodatek.ue4ss"]

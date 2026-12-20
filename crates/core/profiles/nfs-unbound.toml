@@ -1,0 +1,72 @@
+id = "nfs-unbound"
+name = "Need for Speed Unbound"
+steam_app_id = 1846380
+gamebanana_id = 18550
+nexus = { domain = "needforspeedunbound", id = 4975 }
+exe = ["NeedForSpeedUnbound.exe"]
+saves = ["{documents}/Need For Speed(TM) Unbound/SaveGame"]
+protected = ["Data/**", "Patch/**"]
+online_warning = "Gra online z aktywnymi modami grozi banem. Przed grą online uruchom: nv off"
+
+# Mody łączy z grą osobny program, który trzyma ich listę we własnych ustawieniach.
+[frosty]
+exe = "FrostyModManager/FrostyModManager.exe"
+file = "{local}/Frosty/manager_config.json"
+dir = "FrostyModManager/Mods/NeedForSpeedUnbound"
+game = "NeedForSpeedUnbound"
+pack = "NotVanilla"
+
+[layout]
+content_dirs = ["FrostyModManager"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[layout.extensions]
+fbmod = "FrostyModManager/Mods/NeedForSpeedUnbound"
+archive = "FrostyModManager/Mods/NeedForSpeedUnbound"
+key = "FrostyModManager"
+
+[[layout.frameworks]]
+extensions = ["fbmod"]
+file = "FrostyModManager/nfsunbound.key"
+addon = "dodatek.frosty-klucz"
+note = "Ten mod wymaga programu Frosty Mod Manager i klucza do gry."
+
+[[layout.frameworks]]
+extensions = ["fbmod"]
+note = "Po kliknięciu Graj wybierz Need for Speed Unbound w oknie Frosty. Pierwsze uruchomienie z nowym modem może potrwać kilka minut."
+
+# Wersja rozwijana dla nowszych części NFS; główna nie obsługuje Unbound.
+[[addons]]
+id = "dodatek.frosty"
+name = "Frosty Mod Manager"
+file = "FrostyModManager/FrostyModManager.exe"
+marker = "FrostyModManager.exe"
+files = [
+    { from = "FrostyModManager.exe", to = "FrostyModManager/FrostyModManager.exe" },
+    { from = "FrostyModManager.exe.config", to = "FrostyModManager/FrostyModManager.exe.config" },
+    { from = "FrostyControls.dll", to = "FrostyModManager/FrostyControls.dll" },
+    { from = "FrostyCore.dll", to = "FrostyModManager/FrostyCore.dll" },
+    { from = "FrostyHash.dll", to = "FrostyModManager/FrostyHash.dll" },
+    { from = "FrostyModSupport.dll", to = "FrostyModManager/FrostyModSupport.dll" },
+    { from = "FrostySdk.dll", to = "FrostyModManager/FrostySdk.dll" },
+    { from = "Plugins", to = "FrostyModManager/Plugins" },
+    { from = "Profiles", to = "FrostyModManager/Profiles" },
+    { from = "ThirdParty", to = "FrostyModManager/ThirdParty" },
+]
+github = "HarGabt/FrostyToolsuite"
+asset = "Frosty.Mod.Manager.1.0.7.v.*.zip"
+known = { tag = "v1.0.7_26.10.12", file = "Frosty.Mod.Manager.1.0.7.v.26.10.12.zip", size = 85226535, sha256 = "084267336142232e4b148920f921517f93f9ae1580af65e2f05b6ffef3ef6079" }
+page = "https://github.com/HarGabt/FrostyToolsuite/releases"
+license = "GPL-3.0"
+
+[[addons]]
+id = "dodatek.frosty-klucz"
+name = "Klucz NFS Unbound do Frosty"
+file = "FrostyModManager/nfsunbound.key"
+marker = "nfsunbound.key"
+files = [{ from = "nfsunbound.key", to = "FrostyModManager/nfsunbound.key" }]
+page = "https://www.nexusmods.com/needforspeedunbound/mods/97"
+requires = ["dodatek.frosty"]
+nexus_mod = 97
+no_copies = true

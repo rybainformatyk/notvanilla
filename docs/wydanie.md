@@ -1,7 +1,7 @@
-**Co nowego w 0.1.1**
-- **Wiedźmin 3:** program dopisuje do ustawień gry klawisze z modów. Bez tego nie otwierały się menu takich modów jak MCME. Po wyłączeniu moda poprzednie sterowanie wraca. Jeśli masz już taki mod, wystarczy otworzyć grę w nowej wersji programu.
-- **Nexus Mods:** program znów rozpoznaje pobrane pliki, także gdy wybierzesz na stronie inną wersję moda.
-- **Mody dla dorosłych:** można je włączyć w ustawieniach. Domyślnie są ukryte.
+**Co nowego w 0.1.2**
+- **Cztery nowe gry:** ASTRONEER, Schedule I, Gothic II i Need for Speed Unbound. Program sam instaluje to, czego wymagają ich mody: UE4SS z AutoIntegratorem, MelonLoader z S1API albo Frosty Mod Manager.
+- **Schedule I:** z archiwum moda program bierze pliki dla Twojej odmiany gry (zwykłej albo Mono z gałęzi „alternate”).
+- **Need for Speed Unbound:** mody działają przez Frosty Mod Manager, tylko w Windows. Klucz do gry pobiera się ze strony Nexus Mods, a po kliknięciu Graj wybiera się grę w oknie Frosty.
 
 **Który plik pobrać**
 - **Windows 10 i 11:** `instalator-windows.exe`. Nie wymaga uprawnień administratora.

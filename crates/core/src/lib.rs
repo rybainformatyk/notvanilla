@@ -11,6 +11,7 @@ pub mod discover;
 pub mod disk;
 pub mod engine;
 pub mod error;
+mod frosty;
 pub mod history;
 pub mod hunt;
 pub mod ini;

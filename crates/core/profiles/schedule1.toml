@@ -1,0 +1,58 @@
+id = "schedule1"
+name = "Schedule I"
+steam_app_id = 3164500
+gamebanana_id = 25542
+nexus = { domain = "schedule1", id = 7381 }
+exe = ["Schedule I.exe"]
+saves = ["{home}/AppData/LocalLow/TVGS/Schedule I/Saves"]
+protected = ["UnityPlayer.dll", "GameAssembly.dll", "Schedule I_Data/Managed/**"]
+code_dirs = ["Mods", "Plugins", "UserLibs"]
+# Starsze wydania MelonLoadera używają nazwy version.dll.
+loaders = ["winhttp.dll", "version.dll"]
+log_dirs = ["{game}/MelonLoader"]
+
+[layout]
+content_dirs = ["Mods", "Plugins", "UserData", "UserLibs"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+
+[layout.extensions]
+dll = "Mods"
+
+# Zwykła gra to IL2CPP, a gałąź „alternate” w Steamie to Mono. Mody nie pasują do obu naraz.
+[layout.editions]
+file = "GameAssembly.dll"
+present = "il2cpp"
+absent = "mono"
+
+[[layout.frameworks]]
+extensions = ["dll"]
+file = "MelonLoader/net6/MelonLoader.runtimeconfig.json"
+addon = "dodatek.melonloader"
+note = "Ten mod wymaga MelonLoadera, którego nie ma w grze."
+
+[[addons]]
+id = "dodatek.melonloader"
+name = "MelonLoader"
+file = "MelonLoader/net6/MelonLoader.runtimeconfig.json"
+marker = "winhttp.dll"
+files = [{ from = "winhttp.dll" }, { from = "MelonLoader", to = "MelonLoader" }]
+github = "LavaGang/MelonLoader"
+asset = "MelonLoader.x64.zip"
+known = { tag = "v0.7.4", file = "MelonLoader.x64.zip", size = 25090034, sha256 = "1cf09689e87b3cd152c64bc6a158f115b7b3492e596cd9ca6a4f6bbfe9d1a03a" }
+page = "https://github.com/LavaGang/MelonLoader/releases"
+license = "Apache-2.0"
+nexus_mod = 1196
+
+[[addons]]
+id = "dodatek.s1api"
+name = "S1API"
+file = "Plugins/S1APILoader.MelonLoader.dll"
+marker = "Plugins/S1APILoader.MelonLoader.dll"
+github = "ifBars/S1API"
+asset = "S1API-Forked-*.zip"
+known = { tag = "v3.2.5", file = "S1API-Forked-3.2.5.zip", size = 1205025, sha256 = "c29082ce9de6eac126c926023754d1a9cf2055eb8fe865afe048d1f9b30d2b69" }
+page = "https://github.com/ifBars/S1API/releases"
+license = "MIT"
+requires = ["dodatek.melonloader"]
+nexus_mod = 1194

@@ -530,6 +530,90 @@ fn places_mods_for_games_with_loaders() {
         ],
     );
     check_game("fallout-nv", &[], &[("x/a.esp", "Data/a.esp")]);
+    let lua = "Astro/Binaries/Win64/ue4ss/Mods/TerrainToolMod";
+    check_game(
+        "astroneer",
+        &[],
+        &[
+            (
+                "000-AmpleStorage-1.0.0_P.pak",
+                "Astro/Content/Paks/LogicMods/000-AmpleStorage-1.0.0_P.pak",
+            ),
+            (
+                "TerrainToolMod/Scripts/main.lua",
+                &format!("{lua}/Scripts/main.lua"),
+            ),
+            (
+                "TerrainToolMod/Scripts/lib/utils.lua",
+                &format!("{lua}/Scripts/lib/utils.lua"),
+            ),
+        ],
+    );
+    check_game(
+        "gothic2",
+        &[],
+        &[
+            ("UAWR 6.5/UAWR_BIG.vdf", "Data/UAWR_BIG.vdf"),
+            ("Data/AB_2023_en.vdf", "Data/AB_2023_en.vdf"),
+            ("System/AB_Translation.lbr", "System/AB_Translation.lbr"),
+            ("Remaster.mod", "Data/ModVDF/Remaster.mod"),
+            ("GD3D11-v17/ddraw.dll", "System/ddraw.dll"),
+            (
+                "GD3D11-v17/GD3D11/shaders/a.hlsl",
+                "System/GD3D11/shaders/a.hlsl",
+            ),
+        ],
+    );
+    let frosty = "FrostyModManager/Mods/NeedForSpeedUnbound";
+    check_game(
+        "nfs-unbound",
+        &[],
+        &[
+            ("BetterCash/2XCash.fbmod", &format!("{frosty}/2XCash.fbmod")),
+            ("nfsunbound.key", "FrostyModManager/nfsunbound.key"),
+        ],
+    );
+    let cas = "Data/Win32/a/cas_189.cas";
+    assert!(
+        place("nfs-unbound", &[], &[cas]).is_err(),
+        "pliki gry są chronione"
+    );
+    check_game(
+        "schedule1",
+        &["GameAssembly.dll"],
+        &[
+            ("Backpack.dll", "Mods/Backpack.dll"),
+            ("mods/BetterStacks.dll", "Mods/BetterStacks.dll"),
+            ("App/Mods/App.dll", "Mods/App.dll"),
+            ("UserData/App/config.json", "UserData/App/config.json"),
+        ],
+    );
+}
+
+#[test]
+fn picks_files_for_the_installed_edition() {
+    let both = [
+        "Mods/S1API.Mono.MelonLoader.dll",
+        "Mods/S1API.Il2Cpp.MelonLoader.dll",
+        "Plugins/S1APILoader.dll",
+    ];
+    let il2cpp: &[&str] = &["GameAssembly.dll"];
+    for (existing, skipped) in [(il2cpp, both[0]), (&[], both[1])] {
+        let draft = place("schedule1", existing, &both).unwrap();
+        assert_eq!(draft.files.len(), 2);
+        assert_eq!(draft.skipped.len(), 1);
+        assert_eq!(draft.skipped[0].0.as_str(), skipped);
+        assert_eq!(draft.skipped[0].1, SkipReason::OtherEdition);
+    }
+    // Te same nazwy w folderach obu odmian nie są już kolizją.
+    let draft = place("schedule1", il2cpp, &["Mono/A.dll", "IL2CPP/A.dll"]).unwrap();
+    assert_eq!(draft.files[0].0.as_str(), "IL2CPP/A.dll");
+    for file in ["MoreGunsMono.dll", "Mod_MONO/Mod.dll"] {
+        let error = place("schedule1", il2cpp, &[file]).unwrap_err().to_string();
+        assert!(error.contains("odmiany MONO"), "{error}");
+        assert!(place("schedule1", &[], &[file]).is_ok());
+    }
+    assert!(place("schedule1", il2cpp, &["Monopoly.dll"]).is_ok());
 }
 
 #[test]
@@ -589,4 +673,16 @@ fn lists_addons_in_installation_order() {
     );
     assert!(ids("cyberpunk2077", "archive/pc/mod/a.archive", &[]).is_empty());
     assert_eq!(ids("gta4", "a.asi", &[]), ["dodatek.asi-loader"]);
+    assert_eq!(
+        ids("astroneer", "Astro/Content/Paks/LogicMods/a.pak", &[]),
+        ["dodatek.ue4ss", "dodatek.autointegrator"]
+    );
+    assert_eq!(
+        ids("schedule1", "Mods/a.dll", &["dodatek.s1api".to_owned()]),
+        ["dodatek.melonloader", "dodatek.s1api"]
+    );
+    assert_eq!(
+        ids("nfs-unbound", "FrostyModManager/Mods/a.fbmod", &[]),
+        ["dodatek.frosty", "dodatek.frosty-klucz"]
+    );
 }

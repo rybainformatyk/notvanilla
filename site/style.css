@@ -80,7 +80,7 @@ nav .button { padding: .5rem 1.1rem; font-size: 1.0625rem; }
 .controls span [aria-current="true"]::before { background: var(--brand); }
 
 .owned { padding: clamp(5rem, 10vw, 9rem) 1.25rem; text-align: center; }
-.covers { display: grid; grid-template-columns: repeat(11, 1fr); gap: .8rem; max-width: 1500px; margin: 2.5rem auto 0; }
+.covers { display: grid; grid-template-columns: repeat(13, 1fr); gap: .8rem; max-width: 1500px; margin: 2.5rem auto 0; }
 .covers img { width: 100%; border-radius: 8px; transition: transform .2s; }
 .covers li:hover img { transform: translateY(-.4rem) scale(1.04); }
 

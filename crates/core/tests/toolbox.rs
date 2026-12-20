@@ -422,7 +422,7 @@ fn smapi_is_unpacked_from_the_inner_archive() {
     assert!(addon::is_inside(&outer, &smapi, Some(64)));
 
     let version = addon::version_of("4.5.2");
-    let mut package = addon::package(&outer, &smapi, version, "stardew").unwrap();
+    let mut package = addon::package(&outer, &smapi, version, &fx.profile, &fx.game()).unwrap();
     let mut engine = fx.engine();
     engine.install(&mut package, OVERWRITE).unwrap();
     for file in inner {
@@ -495,4 +495,64 @@ fn witcher_keys_are_added_and_taken_back() {
     engine.uninstall("mcme").unwrap();
     assert_eq!(text(), vanilla);
     assert!(!fx.game().join(".modnet/klawisze.json").exists());
+}
+
+#[test]
+fn integrated_mods_disappear_with_the_mods() {
+    let fx = Fixture::new("astroneer");
+    let mut engine = fx.engine();
+    let dir = "Astro/Content/Paks/LogicMods";
+    let file = format!("{dir}/000-Mod-1.0.0_P.pak");
+    let joined = fx.game().join(dir).join("999-AstroModIntegrator_P.pak");
+    fx.install(&mut engine, "a", "", &[(file.as_str(), "1")]);
+    write(&joined, "złączone");
+    fx.install(&mut engine, "b", "", &[("Astro/b.txt", "1")]);
+    assert!(
+        joined.exists(),
+        "działa jeszcze mod, który z niego korzysta"
+    );
+    engine.set_enabled(false).unwrap();
+    assert!(!joined.exists());
+}
+
+#[test]
+#[cfg(windows)]
+fn frosty_gets_the_list_of_mods() {
+    let fx = Fixture::new("nfs-unbound");
+    let config = fx.dir.path().join("lokalne/Frosty/manager_config.json");
+    let read = || -> serde_json::Value {
+        serde_json::from_str(&fs::read_to_string(&config).unwrap()).unwrap()
+    };
+    let pack = || read()["Games"]["NeedForSpeedUnbound"]["Packs"]["NotVanilla"].clone();
+    let name = |file: &str| format!("FrostyModManager/Mods/NeedForSpeedUnbound/{file}");
+    let mut engine = fx.engine();
+    fx.install(&mut engine, "inny", "", &[("a.txt", "1")]);
+    assert!(!config.exists(), "bez modów do Frosty nie ruszamy ustawień");
+
+    fx.install(&mut engine, "b", "", &[(name("B.fbmod").as_str(), "1")]);
+    fx.install(&mut engine, "a", "", &[(name("a.fbmod").as_str(), "1")]);
+    assert_eq!(pack(), "B.fbmod:True|a.fbmod:True");
+    let path = read()["Games"]["NeedForSpeedUnbound"]["GamePath"].clone();
+    assert_eq!(Path::new(path.as_str().unwrap()), engine.root());
+
+    // Gracz ma też inną grę, własny zestaw i wyłączył jeden mod we Frosty.
+    let mut own = read();
+    own["Games"]["bf4"] =
+        serde_json::json!({"GamePath": "C:\\bf4", "Packs": {"Default": "x.fbmod:True"}});
+    own["Games"]["NeedForSpeedUnbound"]["Packs"]["NotVanilla"] =
+        "a.fbmod:False|B.fbmod:True".into();
+    own["Games"]["NeedForSpeedUnbound"]["Packs"]["Moje"] = "B.fbmod:True".into();
+    write(&config, &own.to_string());
+    fx.install(&mut engine, "c", "", &[(name("c.fbmod").as_str(), "1")]);
+    assert_eq!(pack(), "a.fbmod:False|B.fbmod:True|c.fbmod:True");
+    engine.set_enabled(false).unwrap();
+    let mut expected = own.clone();
+    let packs = &mut expected["Games"]["NeedForSpeedUnbound"]["Packs"];
+    packs.as_object_mut().unwrap().remove("NotVanilla");
+    assert_eq!(read(), expected);
+
+    // Uszkodzonych ustawień nie nadpisujemy.
+    write(&config, "{zepsute");
+    engine.set_enabled(true).unwrap();
+    assert_eq!(fs::read_to_string(&config).unwrap(), "{zepsute");
 }

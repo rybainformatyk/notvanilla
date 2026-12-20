@@ -13,7 +13,7 @@ use crate::manifest::{FileRule, is_valid_id};
 use crate::places;
 use crate::relpath::RelPath;
 
-const BUILTIN: [&str; 23] = [
+const BUILTIN: [&str; 27] = [
     include_str!("../profiles/gta3.toml"),
     include_str!("../profiles/gtavc.toml"),
     include_str!("../profiles/gtasa.toml"),
@@ -37,6 +37,10 @@ const BUILTIN: [&str; 23] = [
     include_str!("../profiles/hogwarts-legacy.toml"),
     include_str!("../profiles/stalker2.toml"),
     include_str!("../profiles/mafia-toc.toml"),
+    include_str!("../profiles/astroneer.toml"),
+    include_str!("../profiles/schedule1.toml"),
+    include_str!("../profiles/gothic2.toml"),
+    include_str!("../profiles/nfs-unbound.toml"),
 ];
 
 #[derive(Debug, Clone, Deserialize)]
@@ -96,6 +100,12 @@ pub struct GameProfile {
     /// Pliki gry potrzebne loaderowi pod inną nazwą.
     #[serde(default)]
     pub copies: Vec<CopyRule>,
+    /// Pliki tworzone przez loader, zbędne bez modów.
+    #[serde(default)]
+    pub leftovers: Vec<Leftover>,
+    /// Program, który łączy mody z grą przy jej uruchamianiu.
+    #[serde(default)]
+    pub frosty: Option<Frosty>,
     #[serde(default)]
     pub online_warning: Option<String>,
     /// Układ plików gry; bez niego kreator paczek nie działa.
@@ -227,6 +237,48 @@ pub struct CopyRule {
     pub when: RelPath,
 }
 
+/// Plik, który usuwamy, gdy nie działa żaden mod z folderu `when`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Leftover {
+    pub file: RelPath,
+    pub when: RelPath,
+}
+
+/// Frosty Mod Manager i miejsce, w którym trzyma listę modów.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Frosty {
+    pub exe: RelPath,
+    /// Ustawienia Frosty wspólne dla wszystkich gier.
+    pub file: String,
+    /// Folder z modami do tej gry.
+    pub dir: RelPath,
+    /// Nazwa gry w ustawieniach Frosty.
+    pub game: String,
+    /// Zestaw modów, którym zarządzamy; bez spacji, bo Frosty ich nie przyjmuje.
+    pub pack: String,
+}
+
+impl Frosty {
+    /// Pliki modów w folderze Frosty, alfabetycznie.
+    pub fn mods(&self, root: &Path) -> Vec<String> {
+        let entries = self
+            .dir
+            .find_in(root)
+            .and_then(|dir| fs::read_dir(dir).ok());
+        let mut names: Vec<String> = entries
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|entry| entry.file_name().into_string().ok())
+            .filter(|name| name.ends_with(".fbmod"))
+            .collect();
+        names.sort_by_key(|name| name.to_lowercase());
+        names
+    }
+}
+
 /// Biblioteka, po której poznajemy, że wtyczka ASI wymaga dodatku.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -307,6 +359,50 @@ pub struct Layout {
     /// Programy, bez których gra nie wczyta modów danego rodzaju.
     #[serde(default)]
     pub frameworks: Vec<Framework>,
+    /// Odmiany gry, do których mody nie są zamienne.
+    #[serde(default)]
+    pub editions: Option<Editions>,
+}
+
+/// Dwie odmiany gry rozpoznawane po jednym pliku, np. IL2CPP i Mono.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Editions {
+    pub file: RelPath,
+    /// Nazwa odmiany z tym plikiem, małymi literami.
+    pub present: String,
+    pub absent: String,
+}
+
+impl Editions {
+    /// Odmiana zainstalowana i ta druga.
+    pub fn names(&self, root: &Path) -> (&str, &str) {
+        if self.file.find_in(root).is_some() {
+            (&self.present, &self.absent)
+        } else {
+            (&self.absent, &self.present)
+        }
+    }
+
+    /// Czy ścieżka wymienia którąś z odmian.
+    pub fn is_named(&self, path: &str) -> bool {
+        names_edition(path, &self.present) || names_edition(path, &self.absent)
+    }
+
+    /// Czy ścieżka w archiwum wskazuje tylko na tę drugą odmianę.
+    pub fn is_foreign(&self, path: &str, root: &Path) -> bool {
+        let (own, foreign) = self.names(root);
+        names_edition(path, foreign) && !names_edition(path, own)
+    }
+}
+
+/// Czy tekst wymienia odmianę. „Mono” w „Monopoly” to zwykłe słowo.
+fn names_edition(text: &str, name: &str) -> bool {
+    let text = text.to_lowercase();
+    text.match_indices(name).any(|(at, _)| {
+        let next = text[at + name.len()..].chars().next();
+        next.is_none_or(|c| !c.is_alphabetic())
+    })
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -449,7 +545,13 @@ impl GameProfile {
         let lists = profile.plugins.iter().flat_map(PluginList::files);
         let settings = profile.settings.iter().map(|setting| &setting.file);
         let bindings = profile.bindings.iter().map(|rule| &rule.file);
-        for folder in folders.chain(lists).chain(settings).chain(bindings) {
+        let frosty = profile.frosty.iter().map(|rule| &rule.file);
+        for folder in folders
+            .chain(lists)
+            .chain(settings)
+            .chain(bindings)
+            .chain(frosty)
+        {
             let root = places::ROOTS.iter().find_map(|r| folder.strip_prefix(r));
             if root.is_none_or(|rest| RelPath::parse(rest).is_err()) {
                 let id = &profile.id;
@@ -684,6 +786,18 @@ mod tests {
         assert!(!protected("mods/update/update.rpf"));
         assert!(!protected("scripts/mod.dll"));
         assert!(!protected("update/x64/dlcpacks/auto/dlc.rpf"));
+    }
+
+    #[test]
+    fn edition_is_a_whole_word() {
+        for (text, found) in [
+            ("MoreGunsMono.dll", true),
+            ("Backpack (Melon - MONO)/a.dll", true),
+            ("Monopoly.dll", false),
+            ("a.dll", false),
+        ] {
+            assert_eq!(names_edition(text, "mono"), found, "{text}");
+        }
     }
 
     #[test]

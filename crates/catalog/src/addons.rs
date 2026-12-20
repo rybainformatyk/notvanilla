@@ -54,7 +54,7 @@ pub fn install_addon(
             (path, version)
         }
     };
-    let mut package = addon::package(&path, addon, version, &profile.id)?;
+    let mut package = addon::package(&path, addon, version, profile, engine.root())?;
     for dep in &addon.requires {
         // Wymaganie, które użytkownik wgrał do gry sam, nie jest modem i nie da się go usunąć.
         if engine.state().mods.contains_key(dep) {
