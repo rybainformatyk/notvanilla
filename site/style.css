@@ -86,10 +86,9 @@ nav .button { padding: .5rem 1.1rem; font-size: 1.0625rem; }
 .steps li::after { content: ""; position: absolute; left: .54rem; top: .42rem; width: .42rem; height: .75rem; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .steps code { display: block; color: var(--weak); }
 
-.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1.5rem 2rem; margin-block: 2.25rem; }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1.5rem 2rem; margin-top: 2.25rem; }
 .games li { color: var(--weak); font-size: 1rem; line-height: 1.4; }
 .games b { display: block; color: var(--text); font-weight: 600; font-size: 1.2rem; }
-.early { max-width: 48rem; }
 
 .download { width: var(--wide); margin: 0 auto; padding-block: clamp(5rem, 9vw, 8rem); text-align: center; }
 .files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; margin: 2.5rem 0 2rem; }
