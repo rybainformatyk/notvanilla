@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>NotVanilla: a game mod manager</title>
+<meta name="description" content="Installs mods together with the add-ons they need and puts the original game files back. A free app for Windows and Linux.">
+<link rel="canonical" href="https://rybainformatyk.github.io/notvanilla/en/">
+<link rel="alternate" hreflang="pl" href="https://rybainformatyk.github.io/notvanilla/">
+<link rel="alternate" hreflang="en" href="https://rybainformatyk.github.io/notvanilla/en/">
+<link rel="icon" href="../img/nv.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NotVanilla: a game mod manager">
+<meta property="og:description" content="Installs mods together with the add-ons they need and puts the original game files back. A free app for Windows and Linux.">
+<meta property="og:url" content="https://rybainformatyk.github.io/notvanilla/en/">
+<meta property="og:image" content="https://rybainformatyk.github.io/notvanilla/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/BarlowCondensed-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<script src="../app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="./">
+    <svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--brand)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>
+    NotVanilla
+  </a>
+  <nav aria-label="Menu">
+    <a href="#games">Games</a>
+    <a href="#download">Download</a>
+    <a href="https://github.com/rybainformatyk/notvanilla">GitHub</a>
+    <a href="../" hreflang="pl" lang="pl">Polski</a>
+  </nav>
+</header>
+
+<main id="main">
+<div class="wrap hero">
+  <div>
+    <h1>Change your game with mods. Go back whenever you like.</h1>
+    <p class="lead">NotVanilla installs a mod along with everything it needs and sets the original game files aside. When you have had enough, one switch puts them back.</p>
+    <div class="get">
+      <a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe" data-linux="Download for Linux">Download for Windows</a>
+      <a href="#download">Other systems</a>
+    </div>
+    <p class="fine">Free and open source. In English and Polish.</p>
+  </div>
+  <div class="demo">
+    <label>Half-Life mods <input type="checkbox" role="switch" checked></label>
+    <ul>
+      <li><code>models/v_shotgun.mdl</code> <span class="on">from a mod</span><span class="off">original</span></li>
+      <li><code>models/v_9mmhandgun.mdl</code> <span class="on">from a mod</span><span class="off">original</span></li>
+      <li><code>sound/weapons/sbarrel1.wav</code> <span class="on">from a mod</span><span class="off">original</span></li>
+      <li><code>sprites/640hud7.spr</code> <span>original</span></li>
+      <li class="added"><code>maps/bunker.bsp</code> <span class="on">added</span></li>
+    </ul>
+    <p class="on">Three files replaced, one added. The originals are kept in a backup.</p>
+    <p class="off">The game files are as they were before the mods.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <img class="shot" src="../img/start-en.webp" width="1180" height="780" alt="NotVanilla start screen with GTA IV selected and a row of game covers">
+</div>
+
+<section class="wrap">
+  <h2>Less digging through folders</h2>
+  <div class="features">
+    <div><h3>Finds the right loaders</h3><p>It recognises how a mod is packed, puts the files where they belong and installs what is missing, such as SMAPI, BepInEx, RED4ext or ASI Loader.</p></div>
+    <div><h3>Searches for you</h3><p>Browse GameBanana, Nexus Mods and mods shared by other players in one window.</p></div>
+    <div><h3>Helps when a game breaks</h3><p>It checks the files, reads the game logs and looks for the mod that causes the trouble.</p></div>
+    <div><h3>Keeps sets for every occasion</h3><p>Save several sets of mods, switch between them and edit a mod’s settings without hunting for the file.</p></div>
+  </div>
+  <img class="shot" src="../img/search-en.webp" width="1180" height="780" loading="lazy" alt="Searching for GTA IV mods in NotVanilla">
+</section>
+
+<section class="games" id="games">
+  <div class="wrap">
+    <h2>Supported games</h2>
+    <ul>
+      <li>Half-Life</li>
+      <li>GTA III</li>
+      <li>GTA: Vice City</li>
+      <li>GTA: San Andreas</li>
+      <li>GTA IV</li>
+      <li>GTA V</li>
+      <li>Red Dead Redemption 2</li>
+      <li>Cyberpunk 2077</li>
+      <li>The Witcher 3</li>
+      <li>Skyrim SE</li>
+      <li>Fallout 4</li>
+      <li>Fallout: New Vegas</li>
+      <li>Starfield</li>
+      <li>Stardew Valley</li>
+      <li>Valheim</li>
+      <li>Lethal Company</li>
+      <li>Palworld</li>
+      <li>Resident Evil 2</li>
+      <li>Resident Evil 4</li>
+      <li>Hogwarts Legacy</li>
+      <li>S.T.A.L.K.E.R. 2</li>
+      <li>Mafia: The Old Country</li>
+    </ul>
+    <p>This is an early version. Half-Life is tested best, and many games were only tested with mock folders. Back up your saves and <a href="https://github.com/rybainformatyk/notvanilla/issues">report</a> anything that breaks. You can add another game with a <a href="https://github.com/rybainformatyk/notvanilla/blob/main/docs/TECHNICZNE.md">text file</a> (guide in Polish).</p>
+  </div>
+</section>
+
+<section class="wrap" id="download">
+  <h2>Download and install</h2>
+  <div class="files">
+    <div><h3>Windows 10 and 11</h3><p>Run the installer. No administrator rights needed.</p><a href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe">Download the .exe installer</a></div>
+    <div><h3>Ubuntu, Debian, Mint</h3><p>Open the file or type <code>sudo apt install ./file.deb</code>. Ubuntu 22.04, Debian 12 or newer.</p><a href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb">Download .deb</a></div>
+    <div><h3>Other Linux</h3><p>Unpack it and run <code>./install.sh</code>. 64-bit systems only.</p><a href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".tar.gz">Download .tar.gz</a></div>
+  </div>
+  <p class="note">The installer has no paid signature, so Windows may show a SmartScreen warning. Choose “More info”, then “Run anyway”. Checksums are listed with the release.</p>
+</section>
+
+<section class="wrap safety">
+  <h2>Before you start</h2>
+  <ul>
+    <li><b>A mod is often code.</b> It can have full access to your computer, so install only the ones you trust.</li>
+    <li><b>Turn mods off before playing online.</b> Many games ban players for them.</li>
+    <li><b>There is no account and no telemetry.</b> The app contacts mod sites, GitHub and Steam when it needs something from them.</li>
+    <li><b>The player network is off by default.</b> Once you turn it on, people exchanging the same file can see each other’s IP address.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="weak">Made by</p>
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="../img/pineapple-jasne.svg">
+        <img src="../img/pineapple-ciemne.svg" alt="Pineapple" width="260">
+      </picture>
+    </div>
+    <div>
+      <p>The code is licensed under <a href="https://github.com/rybainformatyk/notvanilla/blob/main/LICENSE">GPL-3.0</a>: if you distribute a modified version, share its code.</p>
+      <small>NotVanilla is not affiliated with any game publisher or mod site. Game covers and mod images belong to their owners.</small>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

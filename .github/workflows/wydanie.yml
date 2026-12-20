@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    # Dotyczy tylko gałęzi; tag zawsze buduje wydanie.
+    paths-ignore: ["site/**", "docs/**", "README.md", ".github/workflows/strona.yml"]
 
 permissions:
   contents: read

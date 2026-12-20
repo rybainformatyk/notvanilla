@@ -1,0 +1,101 @@
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/Barlow-Regular.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/Barlow-SemiBold.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url(fonts/BarlowCondensed-SemiBold.woff2) format("woff2"); }
+
+/* Kolory są takie same jak w programie (crates/gui/src/theme.rs). */
+:root {
+  color-scheme: dark light;
+  --bg: #0a0a0c; --surface: #18191c; --border: #303238; --strong: #545760;
+  --text: #f2f2f4; --weak: #a3a6ae; --brand: #ff7a3d; --ok: #60d394; --warn: #f5c45e;
+  --button: #f2f2f4; --on-button: #141518;
+  --title: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #ecedf0; --surface: #fcfcfd; --border: #ced1d7; --strong: #969aa3;
+    --text: #141518; --weak: #565a63; --brand: #c44610; --ok: #147042; --warn: #865400;
+    --button: #141518; --on-button: #f2f2f4;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.6 Barlow, system-ui, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: .2em; }
+a:hover { color: var(--brand); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+h1, h2, h3 { margin: 0; font-family: var(--title); font-weight: 600; line-height: 1.05; text-wrap: balance; }
+h1 { font-size: clamp(2.9rem, 6.4vw, 5rem); }
+h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
+h3 { font-size: 1.6rem; }
+p { margin: 0; text-wrap: pretty; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+.weak { color: var(--weak); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 1; padding: .5rem 1rem; background: var(--button); color: var(--on-button); }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; padding-block: 1.25rem; }
+.brand { display: flex; align-items: center; gap: .6rem; margin-right: auto; font: 600 1.75rem/1 var(--title); text-decoration: none; }
+.brand:hover { color: inherit; }
+.brand svg { height: 1.5rem; width: auto; }
+header nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+header nav a { padding-block: .4rem; font-weight: 600; text-decoration: none; }
+
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem 4rem; align-items: center; padding-block: clamp(2.5rem, 6vw, 5rem); }
+.hero > * { min-width: 0; }
+.lead { margin-top: 1.25rem; max-width: 34rem; font-size: 1.2rem; color: var(--weak); }
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem; }
+.button { display: inline-block; padding: .8rem 1.5rem; border-radius: 5px; background: var(--button); color: var(--on-button); font-weight: 600; font-size: 1.125rem; text-decoration: none; }
+.button:hover { background: var(--brand); color: var(--bg); }
+.fine { margin-top: 1rem; font-size: .95rem; color: var(--weak); }
+
+/* Przełącznik modów działa bez JavaScriptu. */
+.demo { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.demo label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem; cursor: pointer; font: 600 1.5rem/1.1 var(--title); }
+.demo input { appearance: none; flex: none; position: relative; width: 3.5rem; height: 2rem; margin: 0; border-radius: 5px; background: var(--strong); cursor: pointer; transition: background .2s; }
+.demo input::after { content: ""; position: absolute; inset: 4px auto 4px 4px; width: 1.5rem; border-radius: 3px; background: var(--bg); transition: transform .2s; }
+.demo input:checked { background: var(--brand); }
+.demo input:checked::after { transform: translateX(1.5rem); }
+.demo ul { margin: 0; padding: .5rem 1.25rem; list-style: none; border-block: 1px solid var(--border); }
+.demo li { display: flex; justify-content: space-between; gap: 1rem; padding-block: .5rem; transition: opacity .2s; }
+.demo li span { flex: none; font-size: .95rem; color: var(--weak); }
+.demo .on { color: var(--brand); font-weight: 600; }
+.demo p { padding: 1rem 1.25rem; min-height: 5.2rem; }
+.demo p.on { color: inherit; font-weight: 400; }
+.demo:not(:has(input:checked)) .on, .demo:has(input:checked) .off { display: none; }
+.demo:not(:has(input:checked)) .added { opacity: 0; }
+
+.shot { border: 1px solid var(--border); border-radius: 8px; }
+section { padding-block: clamp(3rem, 7vw, 5.5rem); }
+.features { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 4rem; margin-block: 2.5rem 3.5rem; }
+.features p { margin-top: .5rem; max-width: 32rem; color: var(--weak); }
+
+.games { border-block: 1px solid var(--border); }
+.games ul { display: flex; flex-wrap: wrap; gap: .35rem 1.6rem; margin: 1.75rem 0; padding: 0; list-style: none; font: 600 clamp(1.5rem, 3vw, 2.1rem)/1.2 var(--title); }
+.games p { max-width: 44rem; color: var(--weak); }
+
+.files { margin: 2rem 0 1.5rem; border-top: 1px solid var(--border); }
+.files > div { display: grid; grid-template-columns: 15rem 1fr auto; gap: .25rem 2rem; align-items: center; padding-block: 1.25rem; border-bottom: 1px solid var(--border); }
+.files p { color: var(--weak); }
+.files a { font-weight: 600; }
+.note { max-width: 44rem; padding-left: 1rem; border-left: 3px solid var(--warn); }
+
+.safety { display: grid; grid-template-columns: 1fr 1.6fr; gap: 2rem 4rem; padding-top: 0; }
+.safety ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.1rem; }
+.safety li { color: var(--weak); }
+.safety b { color: var(--text); font-weight: 600; }
+
+footer { border-top: 1px solid var(--border); padding-block: 3rem; }
+footer .wrap { display: grid; grid-template-columns: auto 1fr; gap: 2rem 4rem; align-items: center; }
+footer small { display: block; margin-top: .75rem; font-size: .9rem; color: var(--weak); }
+
+@media (max-width: 820px) {
+  .hero, .features, .safety, footer .wrap { grid-template-columns: minmax(0, 1fr); }
+  .files > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}

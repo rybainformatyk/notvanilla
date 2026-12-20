@@ -7,6 +7,7 @@
 <p align="center">
   Menedżer modów do gier: instaluje mod razem z tym, czego potrzebuje, i potrafi wszystko cofnąć.<br>
   <a href="https://github.com/rybainformatyk/notvanilla/releases/latest"><b>Pobierz dla Windows i Linuksa</b></a>
+  · <a href="https://rybainformatyk.github.io/notvanilla/">Strona programu</a>
   · <a href="#english">English</a>
 </p>
 

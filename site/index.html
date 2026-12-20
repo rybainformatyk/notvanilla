@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>NotVanilla: menedżer modów do gier</title>
+<meta name="description" content="Instaluje mody razem z potrzebnymi dodatkami i przywraca oryginalne pliki gry. Darmowy program na Windows i Linuksa.">
+<link rel="canonical" href="https://rybainformatyk.github.io/notvanilla/">
+<link rel="alternate" hreflang="pl" href="https://rybainformatyk.github.io/notvanilla/">
+<link rel="alternate" hreflang="en" href="https://rybainformatyk.github.io/notvanilla/en/">
+<link rel="icon" href="img/nv.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NotVanilla: menedżer modów do gier">
+<meta property="og:description" content="Instaluje mody razem z potrzebnymi dodatkami i przywraca oryginalne pliki gry. Darmowy program na Windows i Linuksa.">
+<meta property="og:url" content="https://rybainformatyk.github.io/notvanilla/">
+<meta property="og:image" content="https://rybainformatyk.github.io/notvanilla/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/BarlowCondensed-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do treści</a>
+<header class="wrap">
+  <a class="brand" href="./">
+    <svg viewBox="34 66 190 124" aria-hidden="true"><path fill="currentColor" d="M34 190V66H62L94 134V66H120V190H93L60 120V190Z"/><path fill="var(--brand)" d="M126 66H155L175 148L195 66H224L190 190H160Z"/></svg>
+    NotVanilla
+  </a>
+  <nav aria-label="Menu">
+    <a href="#gry">Gry</a>
+    <a href="#pobierz">Pobierz</a>
+    <a href="https://github.com/rybainformatyk/notvanilla">GitHub</a>
+    <a href="en/" hreflang="en" lang="en">English</a>
+  </nav>
+</header>
+
+<main id="main">
+<div class="wrap hero">
+  <div>
+    <h1>Zmień grę modami. Wróć do oryginału, kiedy chcesz.</h1>
+    <p class="lead">NotVanilla instaluje mod razem z tym, czego potrzebuje, i odkłada oryginalne pliki gry. Gdy masz dość, jednym przełącznikiem wracają na miejsce.</p>
+    <div class="get">
+      <a class="button" href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe" data-linux="Pobierz dla Linuksa">Pobierz dla Windows</a>
+      <a href="#pobierz">Inne systemy</a>
+    </div>
+    <p class="fine">Za darmo, z otwartym kodem. Po polsku i angielsku.</p>
+  </div>
+  <div class="demo">
+    <label>Mody w Half-Life <input type="checkbox" role="switch" checked></label>
+    <ul>
+      <li><code>models/v_shotgun.mdl</code> <span class="on">z moda</span><span class="off">oryginał</span></li>
+      <li><code>models/v_9mmhandgun.mdl</code> <span class="on">z moda</span><span class="off">oryginał</span></li>
+      <li><code>sound/weapons/sbarrel1.wav</code> <span class="on">z moda</span><span class="off">oryginał</span></li>
+      <li><code>sprites/640hud7.spr</code> <span>oryginał</span></li>
+      <li class="added"><code>maps/bunker.bsp</code> <span class="on">dodany</span></li>
+    </ul>
+    <p class="on">Trzy pliki podmienione, jeden dodany. Oryginały czekają w kopii.</p>
+    <p class="off">Pliki gry są takie jak przed modami.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <img class="shot" src="img/start.webp" width="1180" height="780" alt="Ekran główny NotVanilla z wybraną grą GTA IV i okładkami gier">
+</div>
+
+<section class="wrap">
+  <h2>Mniej grzebania w folderach</h2>
+  <div class="features">
+    <div><h3>Sam dobiera loadery</h3><p>Rozpoznaje układ moda, wrzuca pliki na właściwe miejsca i doinstalowuje to, czego brakuje, np. SMAPI, BepInEx, RED4ext czy ASI Loader.</p></div>
+    <div><h3>Szuka modów za Ciebie</h3><p>Przeglądasz GameBanana, Nexus Mods i mody udostępnione przez innych graczy w jednym oknie.</p></div>
+    <div><h3>Pomaga, gdy gra nie działa</h3><p>Sprawdza pliki, czyta logi gry i szuka moda, który ją psuje.</p></div>
+    <div><h3>Ma zestawy na różne okazje</h3><p>Zapisujesz kilka zestawów modów, przełączasz się między nimi i edytujesz ustawienia moda bez szukania pliku.</p></div>
+  </div>
+  <img class="shot" src="img/szukaj.webp" width="1180" height="780" loading="lazy" alt="Wyszukiwarka modów do GTA IV w NotVanilla">
+</section>
+
+<section class="games" id="gry">
+  <div class="wrap">
+    <h2>Obsługiwane gry</h2>
+    <ul>
+      <li>Half-Life</li>
+      <li>GTA III</li>
+      <li>GTA: Vice City</li>
+      <li>GTA: San Andreas</li>
+      <li>GTA IV</li>
+      <li>GTA V</li>
+      <li>Red Dead Redemption 2</li>
+      <li>Cyberpunk 2077</li>
+      <li>Wiedźmin 3</li>
+      <li>Skyrim SE</li>
+      <li>Fallout 4</li>
+      <li>Fallout: New Vegas</li>
+      <li>Starfield</li>
+      <li>Stardew Valley</li>
+      <li>Valheim</li>
+      <li>Lethal Company</li>
+      <li>Palworld</li>
+      <li>Resident Evil 2</li>
+      <li>Resident Evil 4</li>
+      <li>Hogwarts Legacy</li>
+      <li>S.T.A.L.K.E.R. 2</li>
+      <li>Mafia: The Old Country</li>
+    </ul>
+    <p>To wczesna wersja. Najlepiej sprawdzony jest Half-Life, a dużą część gier testowano tylko na folderach udających grę. Zrób kopię zapisów i <a href="https://github.com/rybainformatyk/notvanilla/issues">zgłoś</a>, jeśli coś nie działa. Inną grę można dodać <a href="https://github.com/rybainformatyk/notvanilla/blob/main/docs/TECHNICZNE.md">plikiem tekstowym</a>.</p>
+  </div>
+</section>
+
+<section class="wrap" id="pobierz">
+  <h2>Pobierz i zainstaluj</h2>
+  <div class="files">
+    <div><h3>Windows 10 i 11</h3><p>Uruchom instalator. Nie trzeba uprawnień administratora.</p><a href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file="-windows.exe">Pobierz instalator .exe</a></div>
+    <div><h3>Ubuntu, Debian, Mint</h3><p>Otwórz plik albo wpisz <code>sudo apt install ./plik.deb</code>. Od Ubuntu 22.04 i Debiana 12.</p><a href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".deb">Pobierz .deb</a></div>
+    <div><h3>Inny Linux</h3><p>Rozpakuj i uruchom <code>./install.sh</code>. Tylko systemy 64-bitowe.</p><a href="https://github.com/rybainformatyk/notvanilla/releases/latest" data-file=".tar.gz">Pobierz .tar.gz</a></div>
+  </div>
+  <p class="note">Instalator nie ma płatnego podpisu, więc Windows może pokazać ostrzeżenie SmartScreen. Wybierz wtedy „Więcej informacji”, a potem „Uruchom mimo to”. Sumy kontrolne plików są przy wydaniu.</p>
+</section>
+
+<section class="wrap safety">
+  <h2>Zanim zaczniesz</h2>
+  <ul>
+    <li><b>Mod to często kod.</b> Może mieć pełny dostęp do komputera, więc instaluj tylko te, którym ufasz.</li>
+    <li><b>Wyłącz mody przed grą online.</b> Wiele gier karze za nie banem.</li>
+    <li><b>Program nie ma konta ani telemetrii.</b> Łączy się z serwisami z modami, GitHubem i Steamem, gdy czegoś od nich potrzebuje.</li>
+    <li><b>Sieć graczy jest domyślnie wyłączona.</b> Po jej włączeniu osoby wymieniające ten sam plik widzą nawzajem swój adres IP.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="weak">Zrobione przez</p>
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="img/pineapple-jasne.svg">
+        <img src="img/pineapple-ciemne.svg" alt="Pineapple" width="260">
+      </picture>
+    </div>
+    <div>
+      <p>Kod jest na licencji <a href="https://github.com/rybainformatyk/notvanilla/blob/main/LICENSE">GPL-3.0</a>: jeśli rozpowszechniasz zmienioną wersję, udostępnij jej kod.</p>
+      <small>NotVanilla nie jest powiązana z wydawcami gier ani z serwisami z modami. Okładki gier i obrazki modów należą do ich właścicieli.</small>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
