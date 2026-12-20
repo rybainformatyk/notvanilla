@@ -10,7 +10,7 @@
   · <a href="#english">English</a>
 </p>
 
-![Lista zainstalowanych modów](docs/img/mody.png)
+![Ekran główny z grami](docs/img/start.png)
 
 ## Co potrafi
 
@@ -20,6 +20,8 @@
 - **Szuka modów** w GameBanana i Nexus Mods oraz wśród modów udostępnionych przez innych graczy.
 - **Pomaga, gdy gra nie działa.** Sprawdza pliki i logi oraz szuka moda, który psuje grę.
 - **Włącza i wyłącza mody** jednym przyciskiem, np. przed grą online. Ma też zestawy modów i edycję ich ustawień.
+
+![Wyszukiwarka modów](docs/img/szukaj.png)
 
 ## Instalacja
 
@@ -65,7 +67,8 @@ Kod jest na licencji [GPL-3.0](LICENSE) lub nowszej. Możesz go używać, zmieni
 rozpowszechniasz zmienioną wersję, musisz udostępnić jej kod na tej samej licencji. Logo Pineapple nie jest nią objęte.
 Licencje użytych bibliotek są w pliku `LICENCJE.txt` dołączonym do programu.
 
-NotVanilla nie jest powiązana z wydawcami gier ani z serwisami z modami.
+NotVanilla nie jest powiązana z wydawcami gier ani z serwisami z modami. Okładki gier i obrazki modów na zrzutach ekranu
+należą do ich właścicieli.
 
 <p align="center">
   Zrobione przez<br><br>
