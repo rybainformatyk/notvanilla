@@ -582,7 +582,10 @@ impl Browse {
                 }
                 if !is_saved && !entries.is_empty() {
                     ui.vertical_centered(|ui| {
+                        let adult = self.shown.as_ref().is_some_and(|(game, _)| game.adult);
                         let source = match self.source {
+                            Source::Service if adult => "Mody pochodzą z GameBanana.",
+                            Source::Nexus if adult => "Mody pochodzą z Nexus Mods.",
                             Source::Service => {
                                 "Mody pochodzą z GameBanana. Treści dla dorosłych są ukryte."
                             }

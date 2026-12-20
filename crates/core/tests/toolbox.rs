@@ -447,3 +447,52 @@ fn zip_into<W: std::io::Write + std::io::Seek>(target: W, files: &[(&str, &[u8])
     }
     zip.finish().unwrap();
 }
+
+#[test]
+fn witcher_keys_are_added_and_taken_back() {
+    let fx = Fixture::new("witcher3");
+    let keys = "mods/modMCME/MCME.input.settings";
+    let mod_file = "\u{feff}[SCMMenuBase]\r\nIK_W=(Action=SCMUp)\r\nIK_Up=(Action=SCMUp)\r\n\r\n\
+                    [Exploration]\r\nIK_Z=(Action=OpenMCMMenu)\r\nIK_X=(Action=Jump)\r\n\
+                    IK_Pad_RightThumb=(Action=OpenMCMMenu,State=Duration,IdleTime=0.8)\r\n\
+                    Version=1\r\n";
+    let input = fx.dir.path().join("dokumenty/The Witcher 3/input.settings");
+    let text = || fs::read_to_string(&input).unwrap();
+    let mut engine = fx.engine();
+    // Bez pliku gry niczego nie tworzymy.
+    fx.install(&mut engine, "mcme", "", &[(keys, mod_file)]);
+    assert!(!input.exists());
+
+    let vanilla = "[Death]\r\n\r\n[Exploration]\r\nIK_Space=(Action=Jump)\r\n\
+                   IK_Z=(Action=CameraLock)\r\n\r\n[TutorialPopup]\r\n\r\n";
+    write(&input, vanilla);
+    engine.sync_bindings().unwrap();
+    let modded = text();
+    assert_eq!(
+        modded,
+        "[Death]\r\n\r\n[Exploration]\r\nIK_Space=(Action=Jump)\r\nIK_Z=(Action=CameraLock)\r\n\
+         IK_Z=(Action=OpenMCMMenu)\r\n\
+         IK_Pad_RightThumb=(Action=OpenMCMMenu,State=Duration,IdleTime=0.8)\r\n\r\n\
+         [TutorialPopup]\r\n\r\n[SCMMenuBase]\r\nIK_W=(Action=SCMUp)\r\nIK_Up=(Action=SCMUp)\r\n"
+    );
+    engine.sync_bindings().unwrap();
+    assert_eq!(text(), modded, "powtórka niczego nie zmienia");
+
+    // Klawisz wybrany przez gracza zostaje, a po wyłączeniu moda sterowanie wraca do oryginału.
+    let custom = modded.replace("IK_Z=(Action=OpenMCMMenu)", "IK_F9=(Action=OpenMCMMenu)");
+    write(&input, &custom);
+    engine.sync_bindings().unwrap();
+    assert_eq!(text(), custom);
+    engine.set_enabled(false).unwrap();
+    assert_eq!(text(), vanilla);
+    engine.set_enabled(true).unwrap();
+    assert_eq!(text(), modded);
+
+    // Gra mogła zapisać ustawienia bez klawiszy moda.
+    write(&input, vanilla);
+    engine.sync_bindings().unwrap();
+    assert_eq!(text(), modded);
+    engine.uninstall("mcme").unwrap();
+    assert_eq!(text(), vanilla);
+    assert!(!fx.game().join(".modnet/klawisze.json").exists());
+}

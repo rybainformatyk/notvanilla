@@ -90,6 +90,9 @@ pub struct GameProfile {
     /// Ustawienia gry, bez których mody się nie wczytają.
     #[serde(default)]
     pub settings: Vec<Setting>,
+    /// Plik sterowania gry, do którego mody dopisują swoje klawisze.
+    #[serde(default)]
+    pub bindings: Option<Bindings>,
     /// Pliki gry potrzebne loaderowi pod inną nazwą.
     #[serde(default)]
     pub copies: Vec<CopyRule>,
@@ -202,6 +205,17 @@ impl Setting {
     pub(crate) fn entry(&self) -> String {
         format!("{}={}", self.key, self.value)
     }
+}
+
+/// Plik sterowania gry i to, po czym poznać pliki klawiszy w modach.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Bindings {
+    pub file: String,
+    /// Folder gry z modami.
+    pub dir: RelPath,
+    /// Końcówka nazwy pliku z klawiszami.
+    pub suffix: String,
 }
 
 /// Kopia pliku gry istniejąca tak długo, jak działa mod z plikiem `when`.
@@ -434,7 +448,8 @@ impl GameProfile {
         let folders = profile.saves.iter().chain(&profile.log_dirs);
         let lists = profile.plugins.iter().flat_map(PluginList::files);
         let settings = profile.settings.iter().map(|setting| &setting.file);
-        for folder in folders.chain(lists).chain(settings) {
+        let bindings = profile.bindings.iter().map(|rule| &rule.file);
+        for folder in folders.chain(lists).chain(settings).chain(bindings) {
             let root = places::ROOTS.iter().find_map(|r| folder.strip_prefix(r));
             if root.is_none_or(|rest| RelPath::parse(rest).is_err()) {
                 let id = &profile.id;

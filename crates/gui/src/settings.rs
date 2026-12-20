@@ -17,6 +17,8 @@ pub struct Settings {
     pub check_updates: bool,
     /// Kopia zapisów gry przed każdą instalacją moda.
     pub backup_saves: bool,
+    /// Mody oznaczone w serwisach jako przeznaczone dla dorosłych.
+    pub adult: bool,
     pub language: Language,
     /// Jasny motyw.
     pub light: bool,
@@ -41,6 +43,7 @@ impl Default for Settings {
         Self {
             check_updates: true,
             backup_saves: true,
+            adult: false,
             language: Language::default(),
             light: false,
             tiles: false,

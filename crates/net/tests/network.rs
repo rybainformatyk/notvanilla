@@ -94,6 +94,7 @@ fn game_ref(id: &str) -> GameRef {
         id: id.into(),
         gamebanana: None,
         nexus: None,
+        adult: false,
     }
 }
 

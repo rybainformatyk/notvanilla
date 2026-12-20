@@ -2,6 +2,7 @@
 
 pub mod addon;
 mod archive;
+mod bindings;
 mod bits;
 pub mod config;
 pub mod creator;

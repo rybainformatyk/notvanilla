@@ -15,6 +15,12 @@ line = "{};"
 dir = "bin/config/r4game/user_config_matrix/pc"
 extensions = ["xml"]
 
+# Autorzy dołączają klawisze menu w osobnym pliku; bez dopisania ich do gry menu się nie otworzy.
+[bindings]
+file = "{documents}/The Witcher 3/input.settings"
+dir = "mods"
+suffix = "input.settings"
+
 [layout]
 content_dirs = ["mods", "dlc", "bin"]
 # Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.

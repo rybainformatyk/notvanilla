@@ -103,6 +103,7 @@ fn real_mods_install_and_uninstall_cleanly() {
         id: "half-life".into(),
         gamebanana: Some(34),
         nexus: None,
+        adult: false,
     };
     let mut entries = Vec::new();
     for (query, sort) in [
@@ -202,6 +203,7 @@ fn nexus_can_be_browsed_without_account() {
             id: profile.id.clone(),
             gamebanana: None,
             nexus: profile.nexus.clone(),
+            adult: false,
         };
         let page = nexus.browse(&game, "", Sort::Popular, 1).unwrap();
         assert!(!page.entries.is_empty(), "{}", profile.id);
@@ -236,6 +238,7 @@ fn nexus_can_be_browsed_without_account() {
         id: cyberpunk.id.clone(),
         gamebanana: None,
         nexus: cyberpunk.nexus.clone(),
+        adult: false,
     };
     let found = nexus
         .browse(&game, "virtual car", Sort::Popular, 1)
@@ -266,6 +269,7 @@ fn real_mods_are_recognized() {
             id: profile.id.clone(),
             gamebanana: profile.gamebanana_id,
             nexus: None,
+            adult: false,
         };
         let dir = tempfile::tempdir().unwrap();
         let exe = dir.path().join(profile.exe[0].as_str());
@@ -348,4 +352,35 @@ fn steam_has_covers_of_supported_games() {
         let bytes = covers.cover(profile.steam_app_id.unwrap()).unwrap();
         assert!(bytes.starts_with(&[0xFF, 0xD8]), "{}", profile.name);
     }
+}
+
+#[test]
+#[ignore = "wymaga internetu"]
+fn adult_mods_need_consent() {
+    let profiles = modnet_core::Profiles::builtin().unwrap();
+    let profile = profiles.get("witcher3").unwrap();
+    let game = |adult| GameRef {
+        id: profile.id.clone(),
+        gamebanana: Some(8694),
+        nexus: profile.nexus.clone(),
+        adult,
+    };
+    let nexus = modnet_catalog::Nexus::new(None);
+    let total = |adult| {
+        nexus
+            .browse(&game(adult), "", Sort::Popular, 1)
+            .unwrap()
+            .total
+    };
+    assert!(total(true) > total(false));
+    let service = modnet_catalog::GameBanana::new();
+    let count = |adult| -> usize {
+        let page = |page| {
+            service
+                .browse(&game(adult), "", Sort::Popular, page)
+                .unwrap()
+        };
+        (1..=6).map(|number| page(number).entries.len()).sum()
+    };
+    assert!(count(true) > count(false));
 }

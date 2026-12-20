@@ -101,7 +101,7 @@ impl Wait {
             return;
         };
         let target = match &self.goal {
-            Goal::Mod { file, .. } => Target::File(file.clone()),
+            Goal::Mod { file, .. } => Target::File(file.clone(), SystemTime::now()),
             Goal::Addon { addon, bits, .. } => Target::Addon(Box::new(addon.clone()), *bits),
         };
         let stop = Arc::new(AtomicBool::new(false));
@@ -137,7 +137,8 @@ impl Drop for Watcher {
 }
 
 enum Target {
-    File(RemoteFile),
+    /// Plik moda i chwila, od której czekamy.
+    File(RemoteFile, SystemTime),
     Addon(Box<Addon>, Option<u8>),
 }
 
@@ -147,14 +148,35 @@ type Known = HashMap<(PathBuf, u64), bool>;
 impl Target {
     fn find(&self, folder: &Path, known: &mut Known) -> Option<PathBuf> {
         match self {
-            Self::File(file) => find_file(folder, file),
+            Self::File(file, since) => find_file(folder, file, Some(*since)),
             Self::Addon(addon, bits) => find_addon(folder, addon, *bits, known),
         }
     }
 }
 
+/// Same litery i cyfry, bo przeglądarka i serwis różnie zapisują odstępy.
+fn squash(text: &str) -> String {
+    let letters = text.chars().filter(|c| c.is_alphanumeric());
+    letters.flat_map(char::to_lowercase).collect()
+}
+
+/// Czy nazwa zawiera numer moda jako osobną część, np. `Mod-13144-2` albo `Mod 13144 2`.
+fn has_number(name: &str, file: &RemoteFile) -> bool {
+    let number = file.url.split("/mods/").nth(1);
+    let number = number.and_then(|rest| rest.split(|c: char| !c.is_ascii_digit()).next());
+    number.is_some_and(|number| {
+        !number.is_empty()
+            && name
+                .split(|c: char| !c.is_alphanumeric())
+                .any(|p| p == number)
+    })
+}
+
 /// Szuka pliku moda po nazwie i rozmiarze.
-pub fn find_file(folder: &Path, file: &RemoteFile) -> Option<PathBuf> {
+///
+/// Gdy użytkownik wybrał na stronie inną wersję, niż proponował program, rozpoznajemy ją
+/// po numerze moda, ale tylko wśród plików pobranych od chwili `since`.
+pub fn find_file(folder: &Path, file: &RemoteFile, since: Option<SystemTime>) -> Option<PathBuf> {
     let parts = |path: &Path| {
         let part = |text: Option<&std::ffi::OsStr>| {
             text.map_or(String::new(), |t| t.to_string_lossy().to_lowercase())
@@ -162,17 +184,27 @@ pub fn find_file(folder: &Path, file: &RemoteFile) -> Option<PathBuf> {
         (part(path.file_stem()), part(path.extension()))
     };
     let (stem, extension) = parts(Path::new(&file.name));
+    // Nowsze wpisy w serwisie nie podają nazwy z rozszerzeniem, tylko tytuł, numer i wersję.
+    let titled = !["zip", "7z", "rar"].contains(&extension.as_str());
     recent_archives(folder)
         .into_iter()
-        .map(|(_, path)| path)
-        .find(|path| {
+        .find(|(modified, path)| {
             let (found, kind) = parts(path);
             // Przeglądarka dopisuje do powtórzonej nazwy np. „ (1)”.
             let copy = found.strip_prefix(&stem).map(str::trim_start);
             let named = copy.is_some_and(|rest| rest.is_empty() || rest.starts_with('('));
             let size = fs::metadata(path).map_or(0, |m| m.len());
-            kind == extension && named && size.abs_diff(file.size) <= SIZE_MARGIN && size > 0
+            let sized = size.abs_diff(file.size) <= SIZE_MARGIN;
+            let expected = if titled {
+                sized
+                    && (squash(&found).starts_with(&squash(&file.name)) || has_number(&found, file))
+            } else {
+                sized && named && kind == extension
+            };
+            let other = since.is_some_and(|since| *modified >= since) && has_number(&found, file);
+            size > 0 && (expected || other)
         })
+        .map(|(_, path)| path)
 }
 
 pub fn find_fresh_addon(folder: &Path, addon: &Addon, bits: Option<u8>) -> Option<PathBuf> {
@@ -222,10 +254,45 @@ mod tests {
         write("Dealer-4454-3-0.zip", 0);
         write("Dealer-4454-3-0-2.zip", 9000);
         write("inny.zip", 9000);
-        assert_eq!(find_file(dir.path(), &file(9000)), None);
+        assert_eq!(find_file(dir.path(), &file(9000), None), None);
         write("dealer-4454-3-0 (1).zip", 9000);
-        let found = find_file(dir.path(), &file(9500)).unwrap();
+        let found = find_file(dir.path(), &file(9500), None).unwrap();
         assert!(found.ends_with("dealer-4454-3-0 (1).zip"));
-        assert_eq!(find_file(dir.path(), &file(90_000)), None);
+        assert_eq!(find_file(dir.path(), &file(90_000), None), None);
+    }
+
+    #[test]
+    fn recognizes_new_names_and_other_versions() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = RemoteFile {
+            name: "Multi Companion Mod Remastered 13144 3".into(),
+            size: 9000,
+            description: String::new(),
+            url: "https://www.nexusmods.com/witcher3/mods/13144?tab=files&file_id=75050".into(),
+            checksum: None,
+            scanned: None,
+            is_main: true,
+        };
+        let start = SystemTime::now() - Duration::from_secs(60);
+        let write = |name: &str, size: usize| {
+            let path = dir.path().join(name);
+            fs::write(&path, vec![1; size]).unwrap();
+            path
+        };
+        write("Inny 131445 1 2026-09-30T21-37Z KA0dHIpdY.zip", 9000);
+        assert_eq!(find_file(dir.path(), &file, Some(start)), None);
+        // Starsza wersja tego samego moda, pobrana w trakcie czekania.
+        let old = write(
+            "MCME Remastered 13144 2 2026-09-30T21-37Z KA0dHIpdY.zip",
+            70_000,
+        );
+        assert_eq!(find_file(dir.path(), &file, None), None);
+        assert_eq!(find_file(dir.path(), &file, Some(start)), Some(old.clone()));
+        fs::remove_file(old).unwrap();
+        let new = write(
+            "Multi Companion Mod Remastered 13144 3 2026-10-01T22-11Z Ab.7z",
+            9000,
+        );
+        assert_eq!(find_file(dir.path(), &file, None), Some(new));
     }
 }

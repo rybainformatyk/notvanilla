@@ -63,6 +63,8 @@ pub struct GameRef {
     pub id: String,
     pub gamebanana: Option<u32>,
     pub nexus: Option<NexusGame>,
+    /// Czy pokazywać mody oznaczone w serwisie jako przeznaczone dla dorosłych.
+    pub adult: bool,
 }
 
 /// Mod na liście wyników.

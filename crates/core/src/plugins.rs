@@ -14,15 +14,15 @@ use crate::state::State;
 use crate::store;
 
 /// Plik tekstowy gry. Starsze gry nie używają UTF-8, a obcych znaków nie wolno zepsuć.
-struct TextFile {
-    lines: Vec<String>,
+pub(crate) struct TextFile {
+    pub(crate) lines: Vec<String>,
     /// Bajty niebędące UTF-8, czytane jeden do jednego.
     raw: bool,
 }
 
 impl TextFile {
     /// Brak pliku to pusta lista, a `None` to plik, którego nie umiemy bezpiecznie zmienić.
-    fn read(path: &Path) -> Option<Self> {
+    pub(crate) fn read(path: &Path) -> Option<Self> {
         let bytes = match fs::read(path) {
             Ok(bytes) => bytes,
             Err(error) if error.kind() == ErrorKind::NotFound => Vec::new(),
@@ -45,7 +45,7 @@ impl TextFile {
         })
     }
 
-    fn write(&self, path: &Path, fallback: &Path) -> Result<()> {
+    pub(crate) fn write(&self, path: &Path, fallback: &Path) -> Result<()> {
         let text: String = self.lines.iter().map(|l| format!("{l}\r\n")).collect();
         let bytes = if self.raw {
             text.chars()
@@ -109,6 +109,7 @@ impl Engine {
             self.sync_plugins(before),
             self.sync_settings(),
             self.sync_copies(),
+            self.sync_bindings(),
         ];
         results.into_iter().collect()
     }

@@ -391,7 +391,10 @@ impl Catalog for FakeCatalog {
             .collect();
         let total = found.len() as u64;
         let (first, second) = found.split_at(found.len().min(5));
-        let entries = if page == 1 { first } else { second }.to_vec();
+        let mut entries = if page == 1 { first } else { second }.to_vec();
+        if game.adult && page == 1 {
+            entries[0].name = "Mod dla dorosłych".into();
+        }
         Ok(Page {
             entries,
             total,
@@ -1536,6 +1539,25 @@ fn players_share_packs_and_votes() {
     reader.click("Zestawy graczy");
     reader.click("Wycofaj");
     assert!(reader.sees("Nie ma jeszcze zestawów do tej gry"));
+}
+
+#[test]
+fn adult_mods_are_shown_only_on_request() {
+    let mut ui = online();
+    ui.click("Szukaj modów");
+    assert!(!ui.sees("Szczegóły: Mod dla dorosłych"));
+    for shown in [true, false] {
+        ui.click("Ustawienia");
+        // Przełącznik i jego podpis mają tę samą nazwę.
+        let title = "Pokazuj mody dla dorosłych (18+)";
+        ui.harness.get_all_by_label(title).next().unwrap().click();
+        ui.settle();
+        if shown {
+            ui.screenshot("74-adult-setting");
+        }
+        ui.click("Zapisz");
+        assert_eq!(ui.sees("Szczegóły: Mod dla dorosłych"), shown);
+    }
 }
 
 #[test]

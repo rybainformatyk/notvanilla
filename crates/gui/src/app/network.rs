@@ -62,6 +62,7 @@ impl Sharing {
 pub struct SettingsDialog {
     check_updates: bool,
     backup_saves: bool,
+    adult: bool,
     light: bool,
     language: Language,
     /// Klucz API; `None`, gdy program działa bez serwisu Nexus Mods.
@@ -410,6 +411,7 @@ impl App {
         self.settings_dialog = Some(SettingsDialog {
             check_updates: self.settings.check_updates,
             backup_saves: self.settings.backup_saves,
+            adult: self.settings.adult,
             light: self.settings.light,
             language: self.settings.language,
             nexus_key: self.nexus.is_some().then_some(key),
@@ -446,17 +448,17 @@ impl App {
             Some(true) => {
                 let settings = dialog.network.clone();
                 let key = dialog.nexus_key.take();
-                let options = (dialog.check_updates, dialog.backup_saves);
+                let options = (dialog.check_updates, dialog.backup_saves, dialog.adult);
                 let look = (dialog.light, dialog.language);
                 self.settings_dialog = None;
                 if let Some(key) = key {
                     self.set_nexus_key(ctx, key.trim());
                 }
                 let known = &mut self.settings;
-                if options != (known.check_updates, known.backup_saves)
+                if options != (known.check_updates, known.backup_saves, known.adult)
                     || look != (known.light, known.language)
                 {
-                    (known.check_updates, known.backup_saves) = options;
+                    (known.check_updates, known.backup_saves, known.adult) = options;
                     (known.light, known.language) = look;
                     self.tools.backup_saves = options.1;
                     lang::set(look.1);
@@ -532,6 +534,12 @@ impl SettingsDialog {
             &mut self.backup_saves,
             "Rób kopię zapisów gry przed instalacją moda",
             "Wrócisz do niej w Narzędziach, gdy mod zepsuje zapis.",
+        );
+        option(
+            ui,
+            &mut self.adult,
+            "Pokazuj mody dla dorosłych (18+)",
+            "Dotyczy GameBanana i Nexus Mods. Włączając, potwierdzasz, że masz ukończone 18 lat.",
         );
         self.nexus(ui);
         if self.has_network {

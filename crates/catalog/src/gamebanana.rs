@@ -38,6 +38,7 @@ impl GameBanana {
 
 impl Catalog for GameBanana {
     fn browse(&self, game: &GameRef, query: &str, sort: Sort, page: u32) -> Result<Page> {
+        let adult = game.adult;
         let Some(game) = game.gamebanana else {
             return Ok(Page {
                 is_last: true,
@@ -73,7 +74,7 @@ impl Catalog for GameBanana {
                 ],
             )?
         };
-        parse_page(&json)
+        parse_page(&json, adult)
     }
 
     fn files(&self, entry: &Entry) -> Result<Vec<RemoteFile>> {
@@ -85,13 +86,13 @@ impl Catalog for GameBanana {
         Ok(parse_details(&json))
     }
 
-    fn latest(&self, _: &GameRef, id: &str, origin: Option<&str>) -> Result<Option<Entry>> {
+    fn latest(&self, game: &GameRef, id: &str, origin: Option<&str>) -> Result<Option<Entry>> {
         let number: Option<u64> = id.strip_prefix(ID_PREFIX).and_then(|n| n.parse().ok());
         match number {
             // Mod z sieci mógłby udawać numer z GameBanana, więc decyduje też pochodzenie.
             Some(number) if origin.is_none() => {
                 let json = self.json(&format!("Mod/{number}/ProfilePage"), &[])?;
-                Ok(parse_entry(&json))
+                Ok(parse_entry(&json, game.adult))
             }
             _ => Ok(None),
         }
@@ -118,26 +119,27 @@ fn check_url(url: &str) -> Result<()> {
     check_host(url, &["gamebanana.com"])
 }
 
-fn parse_page(json: &Value) -> Result<Page> {
+fn parse_page(json: &Value, adult: bool) -> Result<Page> {
     let records = json["_aRecords"]
         .as_array()
         .ok_or_else(|| Error::Response("brak listy modów".into()))?;
     Ok(Page {
-        entries: records.iter().filter_map(parse_entry).collect(),
+        entries: records
+            .iter()
+            .filter_map(|record| parse_entry(record, adult))
+            .collect(),
         total: json["_aMetadata"]["_nRecordCount"].as_u64().unwrap_or(0),
         is_last: json["_aMetadata"]["_bIsComplete"].as_bool().unwrap_or(true),
     })
 }
 
-/// Pomija wpisy bez plików oraz te z oznaczeniem treści dla dorosłych.
-fn parse_entry(record: &Value) -> Option<Entry> {
+/// Pomija wpisy bez plików, a bez zgody `adult` także te z oznaczeniem treści dla dorosłych.
+fn parse_entry(record: &Value, adult: bool) -> Option<Entry> {
     let flag = |key: &str| record[key].as_bool().unwrap_or(false);
     let has_files =
         flag("_bHasFiles") || record["_aFiles"].as_array().is_some_and(|f| !f.is_empty());
-    if !has_files
-        || flag("_bHasContentRatings")
-        || record["_sInitialVisibility"].as_str() != Some("show")
-    {
+    let rated = flag("_bHasContentRatings");
+    if !has_files || !(adult || !rated && record["_sInitialVisibility"].as_str() == Some("show")) {
         return None;
     }
     let text = |value: &Value| value.as_str().map(clean).filter(|t| !t.is_empty());
@@ -245,11 +247,12 @@ mod tests {
         hidden["_sInitialVisibility"] = json!("hide");
         let mut bare = record();
         bare["_aPreviewMedia"] = json!([]);
-        let page = parse_page(&json!({
+        let json = json!({
             "_aMetadata": {"_nRecordCount": 4, "_bIsComplete": false},
             "_aRecords": [record(), adult, hidden, bare]
-        }))
-        .unwrap();
+        });
+        assert_eq!(parse_page(&json, true).unwrap().entries.len(), 4);
+        let page = parse_page(&json, false).unwrap();
         assert_eq!(page.entries.len(), 2);
         let entry = &page.entries[0];
         assert_eq!(entry.name, "Mod [2J");
@@ -260,7 +263,7 @@ mod tests {
             Some("https://images.gamebanana.com/img/ss/mods/530-90_a.jpg")
         );
         assert_eq!(page.entries[1].thumbnail, None);
-        assert!(parse_page(&json!({"_sErrorCode": "X"})).is_err());
+        assert!(parse_page(&json!({"_sErrorCode": "X"}), false).is_err());
     }
 
     #[test]

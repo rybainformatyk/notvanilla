@@ -39,11 +39,12 @@ pub struct Game {
 }
 
 impl Game {
-    pub fn catalog_ref(&self) -> GameRef {
+    pub fn catalog_ref(&self, adult: bool) -> GameRef {
         GameRef {
             id: self.profile.id.clone(),
             gamebanana: self.profile.gamebanana_id,
             nexus: self.profile.nexus.clone(),
+            adult,
         }
     }
 
@@ -461,6 +462,8 @@ pub fn newer_version(entry: &Entry, installed: &InstalledMod) -> Option<semver::
 /// Katalogi, w których szukamy aktualizacji.
 #[derive(Clone, Default)]
 pub struct UpdateSources {
+    /// Czy pytać też o mody dla dorosłych.
+    pub adult: bool,
     pub service: Option<Arc<dyn Catalog>>,
     pub nexus: Option<Arc<dyn Catalog>>,
     pub network: Option<Arc<dyn Catalog>>,
@@ -504,7 +507,7 @@ impl UpdateSources {
             &self.service
         };
         match catalog {
-            Some(catalog) => catalog.latest(&game.catalog_ref(), id, origin),
+            Some(catalog) => catalog.latest(&game.catalog_ref(self.adult), id, origin),
             None => Ok(None),
         }
     }
@@ -579,7 +582,10 @@ pub fn get_mod(
         Ok(path) => path,
         Err(modnet_catalog::Error::NeedsBrowser(url)) => {
             let folder = tools.downloads.clone();
-            let Some(path) = folder.as_ref().and_then(|dir| wait::find_file(dir, &file)) else {
+            let Some(path) = folder
+                .as_ref()
+                .and_then(|dir| wait::find_file(dir, &file, None))
+            else {
                 let wait = Wait::for_mod(entry, file, url, folder);
                 return Ok(Outcome::Step(Step::Wait(Box::new(wait))));
             };
@@ -704,7 +710,10 @@ fn is_archive(path: &Path) -> bool {
 
 pub fn load(game: &Game) -> Result<View> {
     if Engine::is_managed(&game.root) {
-        Ok(view(&Engine::open(&game.root, &game.profile)?))
+        let engine = Engine::open(&game.root, &game.profile)?;
+        // Gra zapisuje ustawienia po swojemu, więc klawisze modów mogły z nich zniknąć.
+        let _ = engine.sync_bindings();
+        Ok(view(&engine))
     } else {
         // Samo zajrzenie do gry nie powinno niczego w niej zakładać.
         Ok(View {

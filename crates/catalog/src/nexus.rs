@@ -105,8 +105,10 @@ impl Catalog for Nexus {
         let offset = (page.max(1) - 1) * PER_PAGE;
         let mut filter = json!({
             "gameDomainName": [{"value": nexus.domain, "op": "EQUALS"}],
-            "adultContent": [{"value": false, "op": "EQUALS"}],
         });
+        if !game.adult {
+            filter["adultContent"] = json!([{"value": false, "op": "EQUALS"}]);
+        }
         let query = query.trim();
         if !query.is_empty() {
             filter["name"] = json!([{"value": query, "op": "WILDCARD"}]);
@@ -123,7 +125,7 @@ impl Catalog for Nexus {
         );
         let variables =
             json!({"filter": filter, "sort": order, "count": PER_PAGE, "offset": offset});
-        parse_page(&self.query(&text, variables)?["mods"], offset)
+        parse_page(&self.query(&text, variables)?["mods"], offset, game.adult)
     }
 
     fn details(&self, entry: &Entry) -> Result<Details> {
@@ -142,7 +144,7 @@ impl Catalog for Nexus {
             return Ok(None);
         };
         let found = self.one(&number.to_string(), &nexus.id.to_string(), FIELDS)?;
-        Ok(parse_entry(&found))
+        Ok(parse_entry(&found, game.adult))
     }
 
     fn files(&self, entry: &Entry) -> Result<Vec<RemoteFile>> {
@@ -184,7 +186,8 @@ impl Catalog for Nexus {
             .ok_or_else(|| Error::Response("brak adresu pliku".into()))?;
         let link = link.replace(' ', "%20");
         check_host(&link, &["nexusmods.com", "nexus-cdn.com"])?;
-        self.http.download(&link, file, dir, progress)
+        self.http
+            .download(&link, &with_kind(file, &link), dir, progress)
     }
 
     fn image(&self, url: &str) -> Result<Vec<u8>> {
@@ -242,20 +245,23 @@ fn is_domain(text: &str) -> bool {
     !text.is_empty() && text.bytes().all(|b| b.is_ascii_alphanumeric())
 }
 
-fn parse_page(json: &Value, offset: u32) -> Result<Page> {
+fn parse_page(json: &Value, offset: u32, adult: bool) -> Result<Page> {
     let nodes = json["nodes"]
         .as_array()
         .ok_or_else(|| Error::Response("brak listy modów".into()))?;
     let total = json["totalCount"].as_u64().unwrap_or(0);
     Ok(Page {
-        entries: nodes.iter().filter_map(parse_entry).collect(),
+        entries: nodes
+            .iter()
+            .filter_map(|node| parse_entry(node, adult))
+            .collect(),
         total,
         is_last: nodes.is_empty() || u64::from(offset) + nodes.len() as u64 >= total,
     })
 }
 
-fn parse_entry(node: &Value) -> Option<Entry> {
-    if node["adultContent"] == true || node["status"] != "published" {
+fn parse_entry(node: &Value, adult: bool) -> Option<Entry> {
+    if (node["adultContent"] == true && !adult) || node["status"] != "published" {
         return None;
     }
     let text = |value: &Value| value.as_str().map(clean).filter(|t| !t.is_empty());
@@ -326,7 +332,12 @@ fn parse_files(json: &Value, place: &Place) -> Vec<RemoteFile> {
                 _ => None,
             };
             let found = RemoteFile {
-                name: clean(file["uri"].as_str()?),
+                name: file_name(
+                    &clean(file["uri"].as_str()?),
+                    &title,
+                    &place.number,
+                    &version,
+                ),
                 size,
                 description: format!("{title} {version}. {about}").trim().to_owned(),
                 url: format!(
@@ -344,6 +355,38 @@ fn parse_files(json: &Value, place: &Place) -> Vec<RemoteFile> {
         .collect();
     files.sort_by_key(|(main, date, _)| std::cmp::Reverse((*main, *date)));
     files.into_iter().map(|(_, _, file)| file).collect()
+}
+
+/// Końcówka nazwy archiwum, np. `zip`.
+fn archive_kind(name: &str) -> Option<&str> {
+    let (_, kind) = name.rsplit_once('.')?;
+    let known = ["zip", "7z", "rar"];
+    known
+        .iter()
+        .any(|k| kind.eq_ignore_ascii_case(k))
+        .then_some(kind)
+}
+
+/// Nowsze wpisy mają zamiast nazwy pliku położenie na serwerze. Przeglądarka zapisuje taki plik
+/// jako tytuł, numer moda i wersję z datą, więc tak samo zaczynamy nazwę.
+fn file_name(uri: &str, title: &str, number: &str, version: &str) -> String {
+    if uri.contains('/') && archive_kind(uri).is_none() {
+        format!("{title} {number} {version}").trim().to_owned()
+    } else {
+        uri.to_owned()
+    }
+}
+
+/// Uzupełnia nazwę o rozszerzenie z adresu pobierania, bo po nim poznajemy rodzaj archiwum.
+fn with_kind(file: &RemoteFile, link: &str) -> RemoteFile {
+    let mut file = file.clone();
+    let path = link.split(['?', '#']).next().unwrap_or_default();
+    if archive_kind(&file.name).is_none()
+        && let Some(kind) = archive_kind(path)
+    {
+        file.name = format!("{}.{kind}", file.name);
+    }
+    file
 }
 
 fn parse_requirements(nodes: &Value, place: &Place) -> Vec<Requirement> {
@@ -384,7 +427,7 @@ mod tests {
     }
 
     fn place() -> Place {
-        Place::of(&parse_entry(&node()).unwrap()).unwrap()
+        Place::of(&parse_entry(&node(), false).unwrap()).unwrap()
     }
 
     #[test]
@@ -394,7 +437,8 @@ mod tests {
         let mut hidden = node();
         hidden["status"] = json!("hidden");
         let json = json!({"totalCount": 30, "nodes": [node(), adult, hidden]});
-        let page = parse_page(&json, 20).unwrap();
+        assert_eq!(parse_page(&json, 20, true).unwrap().entries.len(), 2);
+        let page = parse_page(&json, 20, false).unwrap();
         assert!(!page.is_last);
         let [entry] = page.entries.as_slice() else {
             panic!("{:?}", page.entries);
@@ -406,7 +450,7 @@ mod tests {
             entry.thumbnail.as_deref(),
             Some("https://staticdelivery.nexusmods.com/t.png")
         );
-        assert!(parse_page(&json!({}), 0).is_err());
+        assert!(parse_page(&json!({}), 0, false).is_err());
     }
 
     #[test]
@@ -431,6 +475,18 @@ mod tests {
             api_address(&files[0].url).unwrap(),
             "https://api.nexusmods.com/v1/games/cyberpunk2077/mods/4454/files/3/download_link.json"
         );
+    }
+
+    #[test]
+    fn names_files_without_a_name() {
+        let json = json!([{"fileId": 75050, "name": "Multi Companion Mod Remastered",
+            "uri": "1c/82/bd/1c82bdf4-0c25-43a7-9414-bb5623bc3006", "version": "3",
+            "sizeInBytes": "926764", "size": 905, "category": "MAIN"}]);
+        let file = parse_files(&json, &place()).remove(0);
+        assert_eq!(file.name, "Multi Companion Mod Remastered 4454 3");
+        let named = with_kind(&file, "https://cf.nexus-cdn.com/1/2/Mod%203.1.7z?md5=a.zip");
+        assert_eq!(named.name, "Multi Companion Mod Remastered 4454 3.7z");
+        assert_eq!(with_kind(&named, "https://x/y.zip").name, named.name);
     }
 
     #[test]

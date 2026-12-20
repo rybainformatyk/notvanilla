@@ -548,6 +548,7 @@ impl App {
     fn sources(&self, browse: &Browse) -> UpdateSources {
         let network = browse.catalog(Source::Network);
         UpdateSources {
+            adult: self.settings.adult,
             service: browse.catalog(Source::Service),
             nexus: browse.catalog(Source::Nexus),
             network: network.filter(|_| self.network_on()),
@@ -841,7 +842,7 @@ impl App {
         let (Some(game), Some(browse)) = (self.games.get(self.selected), &self.browse) else {
             return false;
         };
-        browse.can_search(&game.catalog_ref())
+        browse.can_search(&game.catalog_ref(self.settings.adult))
     }
 
     // ---- gry ----

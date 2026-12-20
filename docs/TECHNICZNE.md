@@ -22,7 +22,7 @@ Program sam znajduje:
   „Zainstaluj” pobiera mod z GameBanana lub Nexus Mods, dodaje brakujące dodatki i od razu go instaluje.
   Przy plikach z GameBanana sprawdza też sumę kontrolną. Program pyta tylko o wybór pliku lub wariantu,
   o zgodę na kod i o konflikt z innym modem. Wyszukiwane słowa trafiają do wybranego serwisu.
-  Treści oznaczone jako dla dorosłych są ukryte.
+  Treści oznaczone jako dla dorosłych są ukryte, dopóki nie włączysz ich w ustawieniach.
 - **gry** w Steam oraz w typowych folderach na dyskach (m.in. `~/Games`, Wine, Bottles, `/mnt`, `/media`,
   a w Windows Program Files, Epic, GOG i Rockstar),
 - **mody już pobrane** do folderu pobranych (lista w zakładce „Moje mody”, 40 najnowszych archiwów).

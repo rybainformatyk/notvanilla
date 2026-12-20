@@ -1,4 +1,7 @@
-Pierwsze publiczne wydanie NotVanilla, menedżera modów do gier.
+**Co nowego w 0.1.1**
+- **Wiedźmin 3:** program dopisuje do ustawień gry klawisze z modów. Bez tego nie otwierały się menu takich modów jak MCME. Po wyłączeniu moda poprzednie sterowanie wraca. Jeśli masz już taki mod, wystarczy otworzyć grę w nowej wersji programu.
+- **Nexus Mods:** program znów rozpoznaje pobrane pliki, także gdy wybierzesz na stronie inną wersję moda.
+- **Mody dla dorosłych:** można je włączyć w ustawieniach. Domyślnie są ukryte.
 
 **Który plik pobrać**
 - **Windows 10 i 11:** `instalator-windows.exe`. Nie wymaga uprawnień administratora.

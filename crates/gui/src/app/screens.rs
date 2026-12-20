@@ -422,9 +422,10 @@ impl App {
         let Some(mut browse) = self.browse.take() else {
             return;
         };
+        let wanted = game.catalog_ref(self.settings.adult);
         let event = self
             .situation()
-            .and_then(|situation| browse.show(ui, &game.catalog_ref(), &situation));
+            .and_then(|situation| browse.show(ui, &wanted, &situation));
         self.browse = Some(browse);
         match event {
             Some(Event::Install(entries)) => {
