@@ -8,6 +8,8 @@ mod dialogs;
 mod images;
 mod jobs;
 pub mod lang;
+pub mod links;
+pub mod protocol;
 mod settings;
 mod task;
 pub mod theme;
@@ -17,5 +19,5 @@ mod widgets;
 
 pub use app::{App, Services};
 pub use jobs::Game;
-pub use settings::{NetworkSettings, Settings};
+pub use settings::{NetworkSettings, Settings, data_dir};
 pub use toolbox::launch_from_args;

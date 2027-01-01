@@ -68,9 +68,13 @@ jobs:
           foreach ($file in "$app\notvanilla.exe", "$([Environment]::GetFolderPath('Programs'))\NotVanilla.lnk") {
             if (-not (Test-Path $file)) { throw "brak $file" }
           }
+          $class = 'HKCU:\Software\Classes\notvanilla'
+          $command = (Get-Item "$class\shell\open\command").GetValue('')
+          if ($command -ne "`"$app\notvanilla.exe`" --link `"%1`"") { throw "zła obsługa linków: $command" }
           Start-Process "$app\unins000.exe" '/VERYSILENT /NORESTART' -Wait
           for ($i = 0; (Test-Path "$app\nv.exe") -and $i -lt 30; $i++) { Start-Sleep 1 }
           if (Test-Path "$app\nv.exe") { throw 'program nie został usunięty' }
+          if (Test-Path $class) { throw 'linki nie zostały wyrejestrowane' }
 
       - name: Instalatory Linux
         if: runner.os == 'Linux'

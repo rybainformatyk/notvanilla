@@ -19,7 +19,7 @@ use crate::engine::{META_DIR, extension};
 use crate::error::{Error, IoContext, Result};
 use crate::manifest::{self, FileRule, Manifest};
 use crate::package::{Contents, Package, zip_error};
-use crate::profile::{GameProfile, Layout};
+use crate::profile::{Bindings, GameProfile, Layout};
 use crate::relpath::RelPath;
 
 const FILES_DIR: &str = "pliki";
@@ -36,6 +36,21 @@ const DOCS: [&str; 14] = [
 const DOC_NAMES: [&str; 5] = ["readme", "license", "licence", "changelog", "credits"];
 /// Rozszerzenia używane też poza modami; same nie świadczą o tym, że archiwum to mod.
 const GENERIC: [&str; 8] = ["cs", "vb", "js", "ini", "dll", "xml", "yaml", "bmp"];
+/// Nazwy folderów, które nie mówią, co jest w środku; dwa mody miałyby taki sam folder.
+const VAGUE: [&str; 12] = [
+    "addon",
+    "addons",
+    "dlc",
+    "dlcpack",
+    "dlcpacks",
+    "files",
+    "install",
+    "main",
+    "mod",
+    "singleplayer",
+    "sp",
+    "vehicle",
+];
 const SKY_SIDES: [&str; 6] = ["up", "dn", "lf", "rt", "ft", "bk"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -156,6 +171,7 @@ pub fn analyze(
     };
     let placer = Placer {
         layout,
+        bindings: profile.bindings.as_ref(),
         root,
         standalone: &standalone,
         fallback_dir,
@@ -218,7 +234,13 @@ pub fn is_candidate(path: &Path, profile: &GameProfile, root: &Path) -> bool {
                 .as_ref()
                 .is_some_and(|own| own.extensions.contains(&ext))
             || ext == "asi" && layout.root_extensions.contains(&ext);
+        let mut packs = layout.mod_folders.iter().filter(|rule| rule.pack);
         (known && !GENERIC.contains(&ext.as_str()))
+            || layout
+                .overrides
+                .as_ref()
+                .is_some_and(|rule| rule.is_typical(p))
+            || packs.any(|rule| rule.contains.key() == p.file_name().to_lowercase())
             || layout
                 .mod_marker
                 .as_ref()
@@ -429,6 +451,7 @@ fn find_standalone(
 
 struct Placer<'a> {
     layout: &'a Layout,
+    bindings: Option<&'a Bindings>,
     root: &'a Path,
     standalone: &'a [Standalone],
     fallback_dir: &'a str,
@@ -467,6 +490,12 @@ impl Placer<'_> {
         }
         if let Some(place) = self.by_folder(path) {
             return place;
+        }
+        if let Some(target) = self.overridden(path, &ext) {
+            return Place::Game(target);
+        }
+        if let Some(target) = self.loose_bindings(path) {
+            return Place::Game(target);
         }
         if let Some(target) = self.beside_own(path) {
             return Place::Game(target);
@@ -514,10 +543,31 @@ impl Placer<'_> {
         })
     }
 
+    /// Plik z klawiszami leżący poza folderem moda. Trafia do niego, bo stamtąd dopisujemy
+    /// klawisze do ustawień gry. Gdy jest kilka wersji, wybór zostaje graczowi.
+    fn loose_bindings(&self, path: &RelPath) -> Option<RelPath> {
+        let rule = self.bindings?;
+        let is_loose = |p: &&RelPath| rule.matches(p.file_name()) && self.mod_folder(p).is_none();
+        let mut loose = self.all.iter().filter(is_loose);
+        if loose.next()? != path || loose.next().is_some() {
+            return None;
+        }
+        let depth = rule.dir.as_str().split('/').count() + 1;
+        let folder = self.all.iter().find_map(|other| {
+            let target = self.mod_folder(other)?;
+            target.strip_dir(&rule.dir)?;
+            target.parents().nth(depth - 1)
+        })?;
+        Some(folder.join(&RelPath::parse(path.file_name()).ok()?))
+    }
+
     /// Plik z folderu całego moda, np. `modNazwa/content/…` albo `Nazwa/Scripts/main.lua`.
     fn mod_folder(&self, path: &RelPath) -> Option<RelPath> {
         self.layout.mod_folders.iter().find_map(|rule| {
             let wanted = rule.contains.key();
+            if rule.pack && extension(path) != extension(&rule.contains) {
+                return None;
+            }
             let inside = |dir: Option<&RelPath>| {
                 self.all.iter().any(|other| {
                     let tail = match dir {
@@ -534,15 +584,52 @@ impl Placer<'_> {
             for dir in path.parents() {
                 let name = RelPath::parse(dir.file_name()).ok()?;
                 if name.key().starts_with(&rule.prefix) && inside(Some(&dir)) {
+                    let name = if rule.pack && is_vague(&name) {
+                        RelPath::parse(self.fallback_dir).ok()?
+                    } else {
+                        name
+                    };
                     return Some(rule.dir.join(&name).join(&path.strip_dir(&dir)?));
                 }
             }
-            if !rule.prefix.is_empty() || !inside(None) {
+            let is_deep = rule.pack && path.parents().next().is_some();
+            if !rule.prefix.is_empty() || !inside(None) || is_deep {
                 return None;
             }
             let name = RelPath::parse(self.fallback_dir).ok()?;
             Some(rule.dir.join(&name).join(path))
         })
+    }
+
+    /// Podmiana danych gry: do folderu moda, z którego nakłada ją loader, albo wprost do gry,
+    /// jeśli loader tego rodzaju plików nie obsługuje.
+    fn overridden(&self, path: &RelPath, ext: &str) -> Option<RelPath> {
+        let rule = self.layout.overrides.as_ref()?;
+        let located = rule.locate(path);
+        if rule.direct.iter().any(|known| known == ext) {
+            // Archiwa z głównego folderu danych są ogromne; loader dołącza zamiast nich nowe.
+            let nested = |tail: &RelPath| tail.parents().next().is_some();
+            let base = format!("{}/", rule.base.key());
+            let replaced = || {
+                let found = self.replaced_file(path)?;
+                let tail = RelPath::parse(found.key().strip_prefix(&base)?).ok()?;
+                nested(&tail).then_some(found)
+            };
+            return located
+                .filter(nested)
+                .map(|tail| rule.base.join(&tail))
+                .or_else(replaced)
+                .or_else(|| {
+                    let name = RelPath::parse(path.file_name()).ok()?;
+                    Some(rule.mounted.get(ext)?.join(&name))
+                });
+        }
+        let tail = located.or_else(|| {
+            let name = RelPath::parse(path.file_name()).ok()?;
+            Some(rule.extensions.get(ext)?.join(&name))
+        })?;
+        let folder = RelPath::parse(self.fallback_dir).ok()?;
+        Some(rule.dir.join(&folder).join(&tail))
     }
 
     /// Plik leżący razem z wtyczką gry, która szuka swoich danych obok siebie.
@@ -738,6 +825,14 @@ impl Placer<'_> {
             Err(_) => Place::Skip(SkipReason::Unknown),
         }
     }
+}
+
+/// Nazwa ogólna albo z napisami dla ludzi, np. `Add-On` i `BMW (v2)`.
+fn is_vague(name: &RelPath) -> bool {
+    let key = name.key();
+    let letters: String = key.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    let safe = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-');
+    VAGUE.contains(&letters.as_str()) || !key.chars().all(safe)
 }
 
 fn is_sky(path: &RelPath) -> bool {

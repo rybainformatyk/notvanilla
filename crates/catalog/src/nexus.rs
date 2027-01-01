@@ -2,10 +2,13 @@
 //!
 //! Przeglądanie działa bez konta. Pobieranie prosto z programu serwis pozwala tylko
 //! kontom Premium z kluczem API; pozostali pobierają plik przyciskiem na stronie moda
-//! (`Error::NeedsBrowser`), a program zabiera go z folderu pobranych.
+//! (`Error::NeedsBrowser`), a program zabiera go z folderu pobranych. Przycisk „Mod Manager
+//! Download” daje link `nxm://` z przepustką na jeden plik, która działa też bez Premium.
 
+use std::collections::HashMap;
+use std::fmt;
 use std::path::{Path, PathBuf};
-use std::sync::{PoisonError, RwLock};
+use std::sync::{Mutex, PoisonError, RwLock};
 
 use serde_json::{Value, json};
 
@@ -18,13 +21,73 @@ const GRAPHQL: &str = "https://api.nexusmods.com/v2/graphql";
 const REST: &str = "https://api.nexusmods.com/v1";
 const SITE: &str = "https://www.nexusmods.com";
 const PER_PAGE: u32 = 20;
+const MAX_LINK: usize = 1000;
 const FIELDS: &str = "modId name summary version author updatedAt pictureUrl thumbnailUrl \
                       endorsements downloads adultContent status modCategory { name } \
                       game { id domainName }";
 
+/// Pobranie jednego pliku, przyznane przez stronę: klucz i termin ważności.
+type Ticket = (String, String);
+
 pub struct Nexus {
     http: Http,
     key: RwLock<Option<String>>,
+    /// Przepustki z linków, według adresu pliku.
+    tickets: Mutex<HashMap<String, Ticket>>,
+}
+
+/// Link `nxm://` z przycisku „Mod Manager Download”.
+#[derive(Clone, PartialEq, Eq)]
+pub struct FileLink {
+    pub domain: String,
+    number: String,
+    file: String,
+    ticket: Option<Ticket>,
+}
+
+impl fmt::Debug for FileLink {
+    /// Przepustka jest tajna, więc nie trafia do komunikatów.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "nxm://{}/mods/{}/files/{}",
+            self.domain, self.number, self.file
+        )
+    }
+}
+
+impl FileLink {
+    pub fn parse(link: &str) -> Option<Self> {
+        let link = link.trim();
+        let scheme = link.get(..6)?;
+        if link.len() > MAX_LINK || !scheme.eq_ignore_ascii_case("nxm://") {
+            return None;
+        }
+        let (path, query) = link[6..].split_once('?').unwrap_or((&link[6..], ""));
+        let parts: Vec<&str> = path.trim_end_matches('/').split('/').collect();
+        let [domain, "mods", number, "files", file] = parts[..] else {
+            return None;
+        };
+        if !is_domain(domain) || !is_number(number) || !is_number(file) {
+            return None;
+        }
+        let value = |name: &str| {
+            let mut pairs = query.split('&').filter_map(|pair| pair.split_once('='));
+            pairs
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| value.to_owned())
+        };
+        // Te znaki wrócą do adresu zapytania bez zmian.
+        let safe = |c: u8| c.is_ascii_alphanumeric() || b"-_.~%+=/".contains(&c);
+        let key = value("key").filter(|key| !key.is_empty() && key.bytes().all(safe));
+        let expires = value("expires").filter(|time| is_number(time));
+        Some(Self {
+            domain: domain.to_lowercase(),
+            number: number.to_owned(),
+            file: file.to_owned(),
+            ticket: key.zip(expires),
+        })
+    }
 }
 
 /// Katalog, w którym klucz API odblokowuje pobieranie prosto z programu.
@@ -32,6 +95,8 @@ pub trait NexusService: Catalog {
     fn set_key(&self, key: Option<String>);
     /// Sprawdza klucz w serwisie.
     fn account(&self, key: &str) -> Result<Account>;
+    /// Mod i plik wskazany linkiem. Zapamiętuje przepustkę do jego pobrania.
+    fn linked(&self, game: &GameRef, link: &FileLink) -> Result<(Entry, RemoteFile)>;
 }
 
 /// Właściciel klucza API.
@@ -46,7 +111,17 @@ impl Nexus {
         Self {
             http: Http::new("Nexus Mods"),
             key: RwLock::new(key),
+            tickets: Mutex::default(),
         }
+    }
+
+    /// Wszystkie pliki moda, a z `old` także te, które autor już wycofał z listy.
+    fn all_files(&self, place: &Place, old: bool) -> Result<Vec<RemoteFile>> {
+        let text = "query ($mod: ID!, $game: ID!) { modFiles(modId: $mod, gameId: $game) { \
+                    fileId name uri version sizeInBytes size category scannedV2 date \
+                    description } }";
+        let data = self.query(text, json!({"mod": place.number, "game": place.game}))?;
+        Ok(parse_files(&data["modFiles"], place, old))
     }
 
     fn query(&self, query: &str, variables: Value) -> Result<Value> {
@@ -83,6 +158,39 @@ impl NexusService for Nexus {
             Err(code) => Err(refused(code)),
         }
     }
+
+    fn linked(&self, game: &GameRef, link: &FileLink) -> Result<(Entry, RemoteFile)> {
+        let missing = || Error::Key("nie ma już pliku, do którego prowadzi ten link");
+        let nexus = game.nexus.as_ref().filter(|n| n.domain == link.domain);
+        let nexus = nexus.ok_or_else(missing)?;
+        let found = self.one(&link.number, &nexus.id.to_string(), FIELDS)?;
+        // Użytkownik sam otworzył stronę tego moda, więc filtr treści nie ma tu zastosowania.
+        let entry = parse_entry(&found, true).ok_or_else(missing)?;
+        let files = self.all_files(&Place::of(&entry)?, true)?;
+        let wanted = format!("&file_id={}", link.file);
+        let file = files.into_iter().find(|file| file.url.ends_with(&wanted));
+        let file = file.ok_or_else(missing)?;
+        let mut tickets = self.tickets.lock().unwrap_or_else(PoisonError::into_inner);
+        match &link.ticket {
+            Some(ticket) => tickets.insert(file.url.clone(), ticket.clone()),
+            None => tickets.remove(&file.url),
+        };
+        Ok((entry, file))
+    }
+}
+
+/// Czy zamiast nazwy pliku mamy tytuł, numer moda i wersję, bez rozszerzenia (`file_name`).
+pub fn is_titled(file: &RemoteFile) -> bool {
+    let place = file
+        .url
+        .strip_prefix(SITE)
+        .and_then(|rest| rest.split_once("/mods/"));
+    let number = place.and_then(|(_, rest)| rest.split('?').next());
+    number.is_some_and(|number| {
+        is_number(number)
+            && archive_kind(&file.name).is_none()
+            && format!("{} ", file.name).contains(&format!(" {number} "))
+    })
 }
 
 /// Plik dodatkowy dostaje własny identyfikator, żeby nie zastąpił głównego pliku moda.
@@ -148,12 +256,7 @@ impl Catalog for Nexus {
     }
 
     fn files(&self, entry: &Entry) -> Result<Vec<RemoteFile>> {
-        let place = Place::of(entry)?;
-        let text = "query ($mod: ID!, $game: ID!) { modFiles(modId: $mod, gameId: $game) { \
-                    fileId name uri version sizeInBytes size category scannedV2 date \
-                    description } }";
-        let data = self.query(text, json!({"mod": place.number, "game": place.game}))?;
-        Ok(parse_files(&data["modFiles"], &place))
+        self.all_files(&Place::of(entry)?, false)
     }
 
     fn requirements(&self, entry: &Entry) -> Result<Vec<Requirement>> {
@@ -174,9 +277,22 @@ impl Catalog for Nexus {
         let browser = || Error::NeedsBrowser(file.url.clone());
         let key = self.key.read().unwrap_or_else(PoisonError::into_inner);
         let key = key.clone().ok_or_else(browser)?;
-        let api = api_address(&file.url).ok_or_else(|| Error::Url(clean(&file.url)))?;
+        let mut api = api_address(&file.url).ok_or_else(|| Error::Url(clean(&file.url)))?;
+        // Przepustka działa raz i krótko, więc nie zostaje na następne pobranie.
+        let mut tickets = self.tickets.lock().unwrap_or_else(PoisonError::into_inner);
+        let ticket = tickets.remove(&file.url);
+        drop(tickets);
+        if let Some((pass, expires)) = &ticket {
+            api = format!("{api}?key={pass}&expires={expires}");
+        }
         let links = match self.http.json_with_secret(&api, ("apikey", &key))? {
             Ok(links) => links,
+            Err(400 | 403 | 410) if ticket.is_some() => {
+                return Err(Error::Key(
+                    "link wygasł albo jest z innego konta niż klucz API; kliknij przycisk na \
+                     stronie jeszcze raz",
+                ));
+            }
             // Konto bez Premium: zostaje przycisk na stronie.
             Err(403) => return Err(browser()),
             Err(code) => return Err(refused(code)),
@@ -236,9 +352,12 @@ fn api_address(page: &str) -> Option<String> {
         return None;
     };
     let file = query.split('&').find_map(|p| p.strip_prefix("file_id="))?;
-    let digits = |text: &str| !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit());
-    (is_domain(domain) && digits(number) && digits(file))
+    (is_domain(domain) && is_number(number) && is_number(file))
         .then(|| format!("{REST}/games/{domain}/mods/{number}/files/{file}/download_link.json"))
+}
+
+fn is_number(text: &str) -> bool {
+    (1..=20).contains(&text.len()) && text.bytes().all(|b| b.is_ascii_digit())
 }
 
 fn is_domain(text: &str) -> bool {
@@ -309,14 +428,15 @@ fn parse_details(json: &Value) -> Details {
     }
 }
 
-fn parse_files(json: &Value, place: &Place) -> Vec<RemoteFile> {
+fn parse_files(json: &Value, place: &Place, old: bool) -> Vec<RemoteFile> {
     let mut files: Vec<(bool, u64, RemoteFile)> = json
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(|file| {
             let category = file["category"].as_str()?;
-            if !matches!(category, "MAIN" | "UPDATE" | "OPTIONAL" | "MISCELLANEOUS") {
+            let current = matches!(category, "MAIN" | "UPDATE" | "OPTIONAL" | "MISCELLANEOUS");
+            if !current && !old {
                 return None;
             }
             let is_main = category == "MAIN";
@@ -466,11 +586,12 @@ mod tests {
             file(3, "MAIN", "VERIFIED"),
             file(4, "OLD_VERSION", "VERIFIED"),
         ]);
-        let files = parse_files(&json, &place());
+        let files = parse_files(&json, &place(), false);
         let names: Vec<&str> = files.iter().map(|f| f.name.as_str()).collect();
         assert_eq!(names, ["plik-3.zip", "plik-2.zip"]);
         assert!(files[0].is_main && files[0].size == 10);
         assert_eq!(files[1].scanned, Some(false));
+        assert_eq!(parse_files(&json, &place(), true).len(), 4);
         assert_eq!(
             api_address(&files[0].url).unwrap(),
             "https://api.nexusmods.com/v1/games/cyberpunk2077/mods/4454/files/3/download_link.json"
@@ -482,11 +603,19 @@ mod tests {
         let json = json!([{"fileId": 75050, "name": "Multi Companion Mod Remastered",
             "uri": "1c/82/bd/1c82bdf4-0c25-43a7-9414-bb5623bc3006", "version": "3",
             "sizeInBytes": "926764", "size": 905, "category": "MAIN"}]);
-        let file = parse_files(&json, &place()).remove(0);
+        let file = parse_files(&json, &place(), false).remove(0);
         assert_eq!(file.name, "Multi Companion Mod Remastered 4454 3");
+        assert!(is_titled(&file));
         let named = with_kind(&file, "https://cf.nexus-cdn.com/1/2/Mod%203.1.7z?md5=a.zip");
         assert_eq!(named.name, "Multi Companion Mod Remastered 4454 3.7z");
         assert_eq!(with_kind(&named, "https://x/y.zip").name, named.name);
+        for name in ["Program-4454-3.exe", "Mod 4454 3.zip", "Mod 44541 3"] {
+            let other = RemoteFile {
+                name: name.into(),
+                ..file.clone()
+            };
+            assert!(!is_titled(&other), "{name}");
+        }
     }
 
     #[test]
@@ -517,8 +646,42 @@ mod tests {
     fn without_key_download_needs_browser() {
         let file = json!([{"fileId": 3, "name": "P", "uri": "p.zip", "version": "1",
                            "sizeInBytes": "10", "category": "MAIN"}]);
-        let file = parse_files(&file, &place()).remove(0);
+        let file = parse_files(&file, &place(), false).remove(0);
         let result = Nexus::new(None).download(&file, Path::new("."), &|_| true);
         assert!(matches!(result, Err(Error::NeedsBrowser(url)) if url == file.url));
+    }
+
+    #[test]
+    fn reads_only_proper_file_links() {
+        let link = "nxm://Witcher3/mods/13144/files/75050?key=Ab-_1&expires=1790000000&user_id=7";
+        let read = FileLink::parse(link).unwrap();
+        assert_eq!(read.domain, "witcher3");
+        assert_eq!(read.ticket, Some(("Ab-_1".into(), "1790000000".into())));
+        assert_eq!(format!("{read:?}"), "nxm://witcher3/mods/13144/files/75050");
+        // Konta Premium dostają link bez przepustki.
+        let bare = FileLink::parse("nxm://witcher3/mods/13144/files/75050").unwrap();
+        assert_eq!(bare.ticket, None);
+        for bad in [
+            "",
+            "nxm",
+            "https://witcher3/mods/1/files/2",
+            "nxm://witcher3/mods/1",
+            "nxm://witcher3/mods/../files/2",
+            "nxm://a/b/mods/1/files/2",
+            "nxm://witcher3/collections/abc/revisions/1",
+            "nxm://wit cher/mods/1/files/2",
+            "żółć://x",
+        ] {
+            assert_eq!(FileLink::parse(bad), None, "{bad}");
+        }
+        for odd in [
+            "key=a b&expires=1",
+            "key=a&expires=x",
+            "key=&expires=1",
+            "key=a#b&expires=1",
+        ] {
+            let link = format!("nxm://witcher3/mods/1/files/2?{odd}");
+            assert_eq!(FileLink::parse(&link).unwrap().ticket, None, "{odd}");
+        }
     }
 }

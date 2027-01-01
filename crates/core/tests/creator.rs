@@ -591,6 +591,97 @@ fn places_mods_for_games_with_loaders() {
 }
 
 #[test]
+fn places_mods_for_the_last_of_us() {
+    let own = "Mods/Loose Files/nazwa";
+    // Układy z prawdziwych archiwów: z całą ścieżką, bez niej i zupełnie luzem.
+    check_game(
+        "tlou1",
+        &["build/pc/main/bin.psarc", "build/pc/main/pak68.txt"],
+        &[
+            (
+                "Kurtka/bin/dc1/ai/buddy-params.bin",
+                &format!("{own}/bin/dc1/ai/buddy-params.bin"),
+            ),
+            ("Kurtka/pak68.txt", &format!("{own}/pak68.txt")),
+            (
+                "The Last of Us Part I/build/pc/main/actor97/joel-legs.pak",
+                &format!("{own}/actor97/joel-legs.pak"),
+            ),
+            (
+                "build/main/actor97/joel-torso.pak",
+                &format!("{own}/actor97/joel-torso.pak"),
+            ),
+            (
+                "Luzem/t1x-flashlight.pak",
+                &format!("{own}/actor97/t1x-flashlight.pak"),
+            ),
+            (
+                "mod_data/text2/fre.common",
+                &format!("{own}/text2/fre.common"),
+            ),
+            (
+                "Napisy/BUILD/PC/MAIN/fonts/files.json",
+                &format!("{own}/fonts/files.json"),
+            ),
+        ],
+    );
+    // Filmów i nagrań loader nie nakłada, a własne archiwa dołącza z folderu Mods.
+    let movie = "build/pc/main/movie1/tlou-main-titles.bk2";
+    let speech = "build/pc/main/speech1/english.psarc";
+    check_game(
+        "tlou1",
+        &[movie, speech, "build/pc/main/core.psarc"],
+        &[
+            ("HBO Intro/tlou-main-titles.bk2", movie),
+            ("Tajski/english.psarc", speech),
+            (
+                "The Last of Us Part I/build/pc/main/movie1/ps-studios-intro.bk2",
+                "build/pc/main/movie1/ps-studios-intro.bk2",
+            ),
+            ("Characters Patch.psarc", "Mods/Characters Patch.psarc"),
+            ("core.psarc", "Mods/core.psarc"),
+        ],
+    );
+    // Podmiana innego moda nie jest plikiem gry, na który trafia następny mod.
+    check_game(
+        "tlou1",
+        &["Mods/Loose Files/inny/actor97/joel-legs.pak"],
+        &[("joel-legs.pak", &format!("{own}/actor97/joel-legs.pak"))],
+    );
+    check_game(
+        "tlou1",
+        &[],
+        &[
+            ("Akane v1.3/Akane.asi", "Mods/nazwa/Akane.asi"),
+            ("Akane v1.3/AkaneCore.dll", "Mods/nazwa/AkaneCore.dll"),
+            ("mods/bez-limitu.psarc", "Mods/bez-limitu.psarc"),
+        ],
+    );
+    check_game(
+        "tlou1",
+        &[],
+        &[
+            (
+                "Mods/Shiv Master/shiv_master.dll",
+                "Mods/Shiv Master/shiv_master.dll",
+            ),
+            ("dxgi.dll", "dxgi.dll"),
+            ("dxvk.conf", "dxvk.conf"),
+        ],
+    );
+    let draft = place("tlou1", &[], &["modinfo.ini", "tlou-i.exe", "a.pak"]).unwrap();
+    assert_eq!(draft.files.len(), 1);
+    assert_eq!(draft.skipped.len(), 2);
+    let saves = [
+        "savedata/SAVEFILE0A/USR-DATA",
+        "savedata/SAVEFILE0A/params.json",
+    ];
+    assert!(place("tlou1", &[], &saves).is_err(), "zapisy to nie mod");
+    let variants = place("tlou1", &[], &["Czerwony/a.pak", "Czarny/a.pak"]);
+    assert!(matches!(variants, Err(Error::Variants { .. })));
+}
+
+#[test]
 fn picks_files_for_the_installed_edition() {
     let both = [
         "Mods/S1API.Mono.MelonLoader.dll",
@@ -660,7 +751,7 @@ fn lists_addons_in_installation_order() {
     let ids = |game: &str, file: &str, wanted: &[String]| -> Vec<String> {
         let profile = profiles.get(game).unwrap();
         let files = [RelPath::parse(file).unwrap()];
-        let found = profile.addons_for(&files, wanted);
+        let found = profile.addons_for(&files, wanted, Path::new("nie ma"));
         found.iter().map(|addon| addon.id.clone()).collect()
     };
     assert_eq!(
@@ -681,8 +772,145 @@ fn lists_addons_in_installation_order() {
         ids("schedule1", "Mods/a.dll", &["dodatek.s1api".to_owned()]),
         ["dodatek.melonloader", "dodatek.s1api"]
     );
+    for file in [
+        "Mods/Loose Files/a/pak68.txt",
+        "Mods/a.psarc",
+        "Mods/a/a.asi",
+    ] {
+        assert_eq!(ids("tlou1", file, &[]), ["dodatek.endure-and-survive"]);
+    }
+    assert_eq!(
+        ids("tlou1", "Mods/a/a.menupage", &[]),
+        ["dodatek.endure-and-survive", "dodatek.mod-menu-framework"]
+    );
+    // Podmieniony film działa bez loadera.
+    assert!(ids("tlou1", "build/pc/main/movie1/a.bk2", &[]).is_empty());
     assert_eq!(
         ids("nfs-unbound", "FrostyModManager/Mods/a.fbmod", &[]),
         ["dodatek.frosty", "dodatek.frosty-klucz"]
     );
+}
+
+#[test]
+fn recognizes_add_on_cars_and_loose_key_files() {
+    let packs = "update/x64/dlcpacks";
+    for game in ["gta5-legacy", "gta5-enhanced"] {
+        for (from, folder) in [
+            ("m5/dlc.rpf", "m5"),
+            ("dlcpacks/m5/dlc.rpf", "m5"),
+            ("BMW/update/x64/dlcpacks/m5/dlc.rpf", "m5"),
+            // Takie foldery powtarzają się w wielu modach.
+            ("Add-On/dlc.rpf", "nazwa"),
+            ("BMW M5 (v2)/dlc.rpf", "nazwa"),
+            ("dlc.rpf", "nazwa"),
+        ] {
+            let draft = place(game, &[], &[from, "readme.txt"]).unwrap();
+            let target = format!("{packs}/{folder}/dlc.rpf");
+            assert_eq!(draft.files.len(), 1, "{from}");
+            assert_eq!(draft.files[0].1.as_str(), target, "{from}");
+        }
+    }
+    // Wersja z podmianą zostaje pominięta, a dalsze części dodatku idą razem z nim.
+    let files = ["Add-On/dlc.rpf", "Add-On/dlc1.rpf", "Replace/m5.yft"];
+    let draft = place("gta5-legacy", &[], &files).unwrap();
+    assert_eq!((draft.files.len(), draft.skipped.len()), (2, 1));
+
+    let keys = "Ustawienia/input.settings";
+    let draft = place("witcher3", &[], &["modA/content/a.ws", keys]).unwrap();
+    let target = |(_, to): &(RelPath, RelPath)| to.as_str() == "mods/modA/input.settings";
+    assert!(draft.files.iter().any(target));
+    let more = ["modA/content/a.ws", keys, "QWERTZ/input.settings.txt"];
+    let draft = place("witcher3", &[], &more).unwrap();
+    assert_eq!(draft.files.len(), 1, "z kilku wersji wybiera gracz");
+}
+
+#[test]
+fn openiv_replaces_the_addon_for_the_mods_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let profiles = Profiles::builtin().unwrap();
+    let profile = profiles.get("gta5-legacy").unwrap();
+    let ids = |file: &str| -> Vec<String> {
+        let files = [RelPath::parse(file).unwrap()];
+        let found = profile.addons_for(&files, &[], dir.path());
+        found.iter().map(|addon| addon.id.clone()).collect()
+    };
+    let needed = ["dodatek.asi-loader", "dodatek.rageopenv"];
+    assert_eq!(ids("mods/update/update.rpf"), needed);
+    write(&dir.path().join("OpenIV.asi"), "x");
+    assert!(ids("mods/update/update.rpf").is_empty());
+    assert_eq!(ids("update/x64/dlcpacks/a/dlc.rpf"), needed);
+}
+
+#[test]
+fn recognizes_downloaded_mods_for_the_last_of_us() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("gra");
+    fs::create_dir(&root).unwrap();
+    let profiles = Profiles::builtin().unwrap();
+    let profile = profiles.get("tlou1").unwrap();
+    for (number, (file, expected)) in [
+        ("Mod/bin/dc1/a.bin", true),
+        ("build/pc/main/text2/eng.common", true),
+        ("skin.pak", true),
+        ("patch.psarc", true),
+        ("strona/fonts/a.otf", false),
+        ("savedata/SAVEFILE0A/USR-DATA", false),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let archive = dir.path().join(format!("{number}.7z"));
+        seven_zip(&archive, &[(file, "x")]);
+        assert_eq!(
+            creator::is_candidate(&archive, profile, &root),
+            expected,
+            "{file}"
+        );
+    }
+}
+
+/// Najmniejszy program Windows z numerem wersji w zasobach.
+fn program_with_version([major, minor, patch, build]: [u16; 4]) -> Vec<u8> {
+    let mut bytes = vec![0; 0x500];
+    let mut put = |at: usize, data: &[u8]| bytes[at..at + data.len()].copy_from_slice(data);
+    put(0, b"MZ");
+    put(0x3c, &[0x80]);
+    put(0x80, b"PE\0\0");
+    put(0x84, &0x8664_u16.to_le_bytes());
+    put(0x86, &2_u16.to_le_bytes());
+    put(0x94, &240_u16.to_le_bytes());
+    let sections = 0x80 + 24 + 240;
+    put(sections, b".text");
+    put(sections + 40, b".rsrc");
+    put(sections + 40 + 16, &0x100_u32.to_le_bytes());
+    put(sections + 40 + 20, &0x400_u32.to_le_bytes());
+    put(0x420, &[0xbd, 0x04, 0xef, 0xfe, 0, 0, 1, 0]);
+    for (number, part) in [minor, major, build, patch].into_iter().enumerate() {
+        put(0x428 + number * 2, &part.to_le_bytes());
+    }
+    bytes
+}
+
+#[test]
+fn warns_when_the_game_is_too_old_for_the_loader() {
+    let dir = tempfile::tempdir().unwrap();
+    let profiles = Profiles::builtin().unwrap();
+    let layout = profiles.get("tlou1").unwrap().layout.clone().unwrap();
+    let notes = |file: &str| {
+        let files = [RelPath::parse(file).unwrap()];
+        layout.framework_notes(&files, dir.path()).len()
+    };
+    let (loose, archive) = ("Mods/Loose Files/a/actor97/a.pak", "Mods/a.psarc");
+    let exe = dir.path().join("tlou-i.exe");
+    fs::write(&exe, program_with_version([1, 0, 1, 0])).unwrap();
+    assert_eq!((notes(loose), notes(archive)), (1, 1));
+    assert_eq!(notes("Mods/a/a.asi"), 0, "wtyczki nie potrzebują archiwów");
+    assert_eq!(notes("build/pc/main/movie1/a.bk2"), 0);
+    for version in [[1, 1, 5, 0], [1, 10, 0, 0]] {
+        fs::write(&exe, program_with_version(version)).unwrap();
+        assert_eq!((notes(loose), notes(archive)), (0, 0), "{version:?}");
+    }
+    // Nieznana wersja to nie powód do ostrzeżenia.
+    fs::write(&exe, "x").unwrap();
+    assert_eq!(notes(loose), 0);
 }

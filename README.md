@@ -21,6 +21,8 @@
   loadery, np. SMAPI, BepInEx, RED4ext czy ASI Loader.
 - **Cofa zmiany.** Trzyma kopie oryginalnych plików gry. Po usunięciu moda wracają na miejsce.
 - **Szuka modów** w GameBanana i Nexus Mods oraz wśród modów udostępnionych przez innych graczy.
+- **Pobiera prosto ze strony.** Przycisk „Mod Manager Download” na Nexus Mods przekazuje mod do programu.
+- **Godzi mody ze sobą.** Łączy skrypty modów do Wiedźmina 3 i dopisuje nowe auta do listy w GTA V.
 - **Pomaga, gdy gra nie działa.** Sprawdza pliki i logi oraz szuka moda, który psuje grę.
 - **Włącza i wyłącza mody** jednym przyciskiem, np. przed grą online. Ma też zestawy modów i edycję ich ustawień.
 
@@ -43,8 +45,8 @@ w `SHA256SUMS.txt` przy wydaniu.
 
 Half-Life, GTA III, Vice City, San Andreas, IV i V, Red Dead Redemption 2, Cyberpunk 2077, Wiedźmin 3, Skyrim SE,
 Fallout 4, Fallout: New Vegas, Starfield, Stardew Valley, Valheim, Lethal Company, Palworld, Resident Evil 2 i 4,
-Hogwarts Legacy, S.T.A.L.K.E.R. 2, Mafia: The Old Country, ASTRONEER, Schedule I, Gothic II
-oraz Need for Speed Unbound.
+Hogwarts Legacy, S.T.A.L.K.E.R. 2, Mafia: The Old Country, ASTRONEER, Schedule I, Gothic II,
+Need for Speed Unbound oraz The Last of Us Part I.
 
 To wczesna wersja. Najlepiej sprawdzony jest Half-Life, a dużą część gier testowano tylko na folderach udających grę.
 Zrób kopię zapisów i [zgłoś](https://github.com/rybainformatyk/notvanilla/issues), jeśli coś nie działa.

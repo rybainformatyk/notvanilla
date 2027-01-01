@@ -27,6 +27,9 @@ tempfile.workspace = true
 [target.'cfg(target_os = "linux")'.dependencies]
 winit.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+winreg.workspace = true
+
 [build-dependencies]
 winresource.workspace = true
 

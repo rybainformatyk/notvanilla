@@ -171,9 +171,25 @@ impl App {
                 if ui.add(button).clicked() {
                     self.open_settings();
                 }
+                self.release_button(ui, wide);
                 self.game_menu(ui, wide);
             });
         });
+    }
+
+    /// Prowadzi na stronę nowego wydania; program sam się nie podmienia.
+    fn release_button(&self, ui: &mut Ui, wide: bool) {
+        let Some(version) = &self.new_version else {
+            return;
+        };
+        let label = format!("Nowa wersja {version}");
+        let button = Btn::primary(&label).icon(icon::DOWNLOAD).small();
+        let button = if wide { button } else { button.icon_only() };
+        let hint = "Otwiera stronę, z której pobierzesz nową wersję NotVanilla";
+        if ui.add(button).on_hover_text(tr(hint)).clicked() {
+            ui.ctx()
+                .open_url(egui::OpenUrl::new_tab(super::RELEASE_PAGE));
+        }
     }
 
     fn tabs(&mut self, ui: &mut Ui) {

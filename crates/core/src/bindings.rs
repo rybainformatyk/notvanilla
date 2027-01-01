@@ -41,7 +41,7 @@ fn header(line: &str) -> Option<&str> {
 }
 
 /// Linie sekcji bez nagłówka.
-fn section(lines: &[String], name: &str) -> Option<Range<usize>> {
+pub(crate) fn section(lines: &[String], name: &str) -> Option<Range<usize>> {
     let start = 1 + lines
         .iter()
         .position(|line| header(line).is_some_and(|found| found.eq_ignore_ascii_case(name)))?;
@@ -153,10 +153,9 @@ impl Engine {
     /// Linie z plików klawiszy działających modów.
     fn wanted_bindings(&self, rule: &crate::profile::Bindings) -> BTreeMap<Action, Vec<String>> {
         let mut wanted: BTreeMap<Action, Vec<String>> = BTreeMap::new();
-        let suffix = rule.suffix.to_lowercase();
         let records = self.state.files.values().filter(|record| {
             record.path.strip_dir(&rule.dir).is_some()
-                && record.path.file_name().to_lowercase().ends_with(&suffix)
+                && rule.matches(record.path.file_name())
                 && self.state.active_layer(record).is_some()
         });
         for record in records {

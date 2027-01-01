@@ -1,7 +1,5 @@
 //! Zakładka z zainstalowanymi modami: zestawy, stan, lista albo kafelki.
 
-use std::collections::BTreeMap;
-
 use egui::{
     Align, Color32, Context, Label, Layout, Rect, RichText, ScrollArea, Sense, Stroke,
     TextureHandle, Ui, UiBuilder, vec2,
@@ -527,22 +525,19 @@ impl App {
             return Vec::new();
         };
         let state = &view.state;
-        let mut files: BTreeMap<&str, usize> = BTreeMap::new();
-        for layer in state.files.values().flat_map(|record| &record.layers) {
-            *files.entry(&layer.mod_id).or_default() += 1;
-        }
+        let mut files = jobs::mod_files(state);
         let mut rows = Vec::new();
         for (id, entry) in &state.mods {
             let update = self.updates.iter().find(|update| update.id == *id);
             let queued = update.is_some_and(|u| self.queued_keys().any(|key| key == u.entry.key));
-            let covered = entry.enabled && jobs::is_covered(state, id);
-            let count = files.get(id.as_str()).copied().unwrap_or(0);
+            let files = files.remove(id.as_str()).unwrap_or_default();
+            let covered = entry.enabled && !files.covered_by.is_empty();
             let mut info = vec![if entry.version == semver::Version::new(0, 0, 0) {
                 "Wersja nieznana".to_owned()
             } else {
                 format!("Wersja {}", entry.version)
             }];
-            info.push(format!("pliki: {count}"));
+            info.push(format!("pliki: {}", files.count));
             if let Some(update) = update {
                 info.push(format!("dostępna {}", update.version));
             }
@@ -562,7 +557,8 @@ impl App {
                 info.push(format!("potrzebuje go: {}", users.join(", ")));
             }
             if covered {
-                info.push("część plików przykrywa inny mod".into());
+                let names: Vec<&str> = files.covered_by.into_iter().collect();
+                info.push(format!("część plików przykrywa: {}", names.join(", ")));
             }
             let picture = self.thumbnails.as_ref().map(|dir| dir.join(id));
             let picture = self.art.get(ctx, picture.as_deref());
@@ -667,7 +663,8 @@ pub(super) fn mod_row(
                         ui.add(Label::new(theme::bold(name, 16.0)).truncate())
                             .on_hover_text(name);
                         if let Some(info) = info {
-                            ui.add(Label::new(theme::weak(info).small()).truncate());
+                            ui.add(Label::new(theme::weak(info).small()).truncate())
+                                .on_hover_text(info);
                         }
                     });
                 });

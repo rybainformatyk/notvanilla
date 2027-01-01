@@ -14,6 +14,7 @@ use crate::browse::network_offer;
 use crate::dialogs;
 use crate::jobs::{self, Job, ModSource, Outcome};
 use crate::lang::{self, Language, tr, tr_join};
+use crate::protocol::{self, Handler};
 use crate::settings::NetworkSettings;
 use crate::task::Task;
 use crate::theme::{self, icon, pal};
@@ -58,6 +59,12 @@ impl Sharing {
     }
 }
 
+struct LinkOption {
+    scheme: &'static str,
+    handler: Handler,
+    on: bool,
+}
+
 /// Otwarte okno ustawień: kopia, którą można porzucić.
 pub struct SettingsDialog {
     check_updates: bool,
@@ -67,6 +74,10 @@ pub struct SettingsDialog {
     language: Language,
     /// Klucz API; `None`, gdy program działa bez serwisu Nexus Mods.
     nexus_key: Option<String>,
+    /// Przycisk na stronie Nexus Mods nie zadziałał, bo brakuje klucza.
+    key_needed: bool,
+    /// Linki otwierane przez ten program: rodzaj, stan zapisany w systemie i wybrany.
+    links: Vec<LinkOption>,
     has_network: bool,
     network: NetworkSettings,
     relay: String,
@@ -415,12 +426,40 @@ impl App {
             light: self.settings.light,
             language: self.settings.language,
             nexus_key: self.nexus.is_some().then_some(key),
+            key_needed: false,
+            links: self.link_options(),
             has_network: self.network.is_some(),
             network: self.settings.network.clone(),
             relay: String::new(),
             relay_error: None,
             identity,
         });
+    }
+
+    /// Prosi o klucz w samych ustawieniach, bo komunikat zostałby zasłonięty ich oknem.
+    pub(super) fn ask_for_key(&mut self) {
+        if self.settings_dialog.is_none() {
+            self.open_settings();
+        }
+        if let Some(dialog) = &mut self.settings_dialog {
+            dialog.key_needed = true;
+        }
+    }
+
+    /// W Linuksie o linkach decyduje pulpit, a bez dostępu do systemu nie ma czego zmieniać.
+    fn link_options(&self) -> Vec<LinkOption> {
+        if !cfg!(windows) || !self.tools.system {
+            return Vec::new();
+        }
+        let options = protocol::SCHEMES.into_iter().map(|scheme| {
+            let handler = protocol::handler(scheme);
+            LinkOption {
+                scheme,
+                on: handler == Handler::Us,
+                handler,
+            }
+        });
+        options.collect()
     }
 
     /// Zwraca `true`, gdy okno ustawień jest otwarte.
@@ -450,7 +489,15 @@ impl App {
                 let key = dialog.nexus_key.take();
                 let options = (dialog.check_updates, dialog.backup_saves, dialog.adult);
                 let look = (dialog.light, dialog.language);
+                let links = std::mem::take(&mut dialog.links);
                 self.settings_dialog = None;
+                for link in links {
+                    if link.on != (link.handler == Handler::Us)
+                        && let Err(error) = protocol::set(link.scheme, link.on)
+                    {
+                        self.notice = Some(Notice::error(error));
+                    }
+                }
                 if let Some(key) = key {
                     self.set_nexus_key(ctx, key.trim());
                 }
@@ -508,6 +555,11 @@ impl App {
 
 impl SettingsDialog {
     fn show(&mut self, ui: &mut Ui) {
+        if self.key_needed {
+            let text = "Żeby pobierać przyciskiem ze strony, wpisz niżej klucz API z Nexus Mods. \
+                        Darmowe konto wystarczy. Potem kliknij przycisk na stronie jeszcze raz.";
+            ui.colored_label(pal().danger, tr(text));
+        }
         section(ui, "Wygląd");
         ui.horizontal(|ui| {
             let options = [(false, "Ciemny"), (true, "Jasny")];
@@ -526,8 +578,7 @@ impl SettingsDialog {
             ui,
             &mut self.check_updates,
             "Sam sprawdzaj aktualizacje",
-            "Po otwarciu gry program pyta serwisy o nowsze wersje. Instaluje je dopiero, gdy \
-             klikniesz.",
+            "Dotyczy modów i samego programu. Nic nie instaluje się, dopóki nie klikniesz.",
         );
         option(
             ui,
@@ -542,6 +593,7 @@ impl SettingsDialog {
             "Dotyczy GameBanana i Nexus Mods. Włączając, potwierdzasz, że masz ukończone 18 lat.",
         );
         self.nexus(ui);
+        self.links(ui);
         if self.has_network {
             self.network(ui);
         }
@@ -604,6 +656,32 @@ impl SettingsDialog {
                     a Ty klikasz na niej pobieranie. Klucz zostaje tylko na tym komputerze. Nikomu \
                     go nie dawaj.";
         ui.add(Label::new(theme::weak(text).small()).wrap());
+    }
+
+    fn links(&mut self, ui: &mut Ui) {
+        if self.links.is_empty() {
+            return;
+        }
+        section(ui, "Linki w przeglądarce");
+        for link in &mut self.links {
+            let (title, text) = if link.scheme == "nxm" {
+                (
+                    "Pobieraj przyciskiem „Mod Manager Download”",
+                    "Klikasz go na stronie Nexus Mods, a mod trafia prosto do programu. Wymaga \
+                     klucza API, ale darmowe konto wystarczy.",
+                )
+            } else {
+                (
+                    "Otwieraj linki do zestawów modów",
+                    "Kliknięcie linku od znajomego od razu pokazuje zestaw w tym programie.",
+                )
+            };
+            option(ui, &mut link.on, title, text);
+            if let Handler::Other(name) = &link.handler {
+                let text = format!("Teraz te linki otwiera inny program: {name}");
+                ui.label(theme::weak(&text).small());
+            }
+        }
     }
 
     fn relays(&mut self, ui: &mut Ui) {

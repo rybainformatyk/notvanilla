@@ -28,7 +28,8 @@ Program sam znajduje:
 - **mody już pobrane** do folderu pobranych (lista w zakładce „Moje mody”, 40 najnowszych archiwów).
 
 W zakładce „Moje mody” można wyłączyć pojedynczy mod, dać mu pierwszeństwo przed innymi i sprawdzić
-aktualizacje. Po otwarciu gry program sprawdza je też sam (można to wyłączyć w ustawieniach). Wersje porównuje się tylko, gdy autor podał numer w rodzaju 1.2.3. Kolejne mody wybrane
+aktualizacje. Po otwarciu gry program sprawdza je też sam (można to wyłączyć w ustawieniach). Przy starcie pyta
+też GitHuba o nowe wydanie NotVanilla i pokazuje wtedy na górze przycisk do strony pobierania; sam się nie podmienia. Wersje porównuje się tylko, gdy autor podał numer w rodzaju 1.2.3. Kolejne mody wybrane
 do instalacji czekają w kolejce. „Graj” uruchamia grę przez Steam albo bezpośrednio.
 
 Własny mod dodaje się przyciskiem albo przez przeciągnięcie na okno folderu lub pliku ZIP, 7z albo RAR.
@@ -49,7 +50,7 @@ Steam nie ma na dysku, program pobiera z publicznego serwera Steama i zapamiętu
 - **Ustawienia modów**: wybierasz mod, a potem zmieniasz jego klawisze i opcje (pliki `.ini`, `.cfg` i `.conf`).
   To samo otwiera przycisk „Edytuj” w „Moich modach”.
 - **Zestaw linkiem**: link `notvanilla://zestaw/...` z listą włączonych modów. Odbiorca wkleja go w tym samym miejscu
-  albo podaje jako argument programu. System nie otwiera takich linków sam.
+  albo klika, jeśli program otwiera takie linki (patrz niżej).
 - **Skróty na pulpicie**: „Graj z modami” i „Graj bez modów”.
 - **Miejsce na dysku**: co ile zajmuje i czyszczenie zbędnych kopii.
 
@@ -58,6 +59,17 @@ Motyw (ciemny lub jasny) i język (polski lub angielski) zmienia się w ustawien
 Angielskie teksty są w `crates/gui/assets/en.txt`; brak tłumaczenia wykrywa test.
 
 Testy okna zapisują zrzuty ekranu po ustawieniu `MODNET_SCREENSHOTS=folder`.
+
+### Linki z przeglądarki
+
+Program może otwierać linki `notvanilla://` (zestawy modów) i `nxm://` (przycisk „Mod Manager Download” na Nexus Mods).
+Instalator Windows włącza to sam, ale linków `nxm://` nie odbiera innemu menedżerowi. W wersji bez instalatora
+i przy innym menedżerze służą do tego przełączniki w ustawieniach; po wyłączeniu wraca poprzedni program.
+W Linuksie decyduje o tym pulpit, a program zgłasza się przez plik `.desktop`.
+
+- Jeśli okno jest już otwarte, link trafia do niego przez folder `linki` w danych programu.
+- Link może otworzyć każda strona, więc mod z linku instaluje się dopiero po potwierdzeniu.
+- Pobieranie z `nxm://` wymaga klucza API, ale wystarczy darmowe konto. Bez klucza program o niego prosi.
 
 ### Dodatki
 
@@ -83,6 +95,7 @@ Przeglądanie działa bez konta. Z samego programu serwis pozwala pobierać tylk
 - **konto darmowe**: program otwiera stronę pliku, klikasz „Slow download”, a resztę zrobi sam,
 - **konto Premium**: wpisz w ustawieniach osobisty klucz API, a mody będą pobierać się bez przeglądarki.
 
+Uszkodzony plik ustawień program odkłada obok jako `gui.uszkodzony.json` i zaczyna od domyślnych.
 Klucz jest zapisany zwykłym tekstem w `%APPDATA%\modnet\gui.json` (Linux: `~/.config/modnet/gui.json`)
 i trafia tylko do `api.nexusmods.com`. Innych modów wymaganych przez autora program nie pobiera, tylko je wypisuje.
 
@@ -171,6 +184,7 @@ Grę wybiera się opcją `--game gta4` albo `--path "folder gry"`. Gry spoza Ste
 - Stardew Valley (SMAPI), Valheim i Lethal Company (BepInEx), Palworld (UE4SS),
 - ASTRONEER (UE4SS i AutoIntegrator), Schedule I (MelonLoader), Gothic II, Need for Speed Unbound (Frosty Mod Manager),
 - Resident Evil 2 i 4 (REFramework),
+- The Last of Us Part I (Endure and Survive),
 - Wiedźmin 3, Hogwarts Legacy, S.T.A.L.K.E.R. 2 i Mafia: The Old Country.
 
 Wszystkie gry poza pierwszym punktem sprawdzono tylko na sztucznych folderach, a nie na prawdziwej grze.
@@ -184,19 +198,54 @@ Część gier pomija mody bez zmiany w ich plikach. Program robi to sam przy ins
 | Wiedźmin 3 (wersja 4.x) | dopisuje menu modów do `dx11filelist.txt` i `dx12filelist.txt` |
 | Resident Evil 2 i 4 | włącza w REFramework podmianę plików z folderu `natives` |
 | Stardew Valley | kopiuje `Stardew Valley.deps.json` dla SMAPI, jak jego instalator |
+| Wiedźmin 3 | dopisuje klawisze modów do `input.settings` i łączy skrypty zmieniane przez kilka modów |
+| GTA V Legacy i Enhanced | zapisuje listę dodatków `newmods/common/data/dlclist.xml` |
 | ASTRONEER | usuwa plik `999-AstroModIntegrator_P.pak`, gdy nie działa żaden mod |
 | Need for Speed Unbound | wpisuje mody do zestawu `NotVanilla` w ustawieniach Frosty (`%LOCALAPPDATA%\Frosty`) |
 
 Wpisy na listach i kopie znikają razem z modami. Ustawienia INI zostają, bo bez plików modów nic nie zmieniają.
-Wiedźmin 3: mody sprzed wersji Remastered (5.x, wrzesień 2026) mogą w niej nie działać. Skryptów zmienianych przez dwa mody i wpisów do `input.settings` program nie łączy.
+Wiedźmin 3: mody sprzed wersji Remastered (5.x, wrzesień 2026) mogą w niej nie działać.
 Schedule I: program wybiera z archiwum pliki dla zainstalowanej odmiany gry (IL2CPP albo Mono), jeśli autor podał ją w nazwie.
 ASTRONEER: AutoIntegrator sam aktualizuje swój program łączący mody z GitHuba autora.
 Gothic II: poprawkę Union trzeba włączyć w Warsztacie Steam, a duże modyfikacje (`.mod`) uruchamia się przez `GothicStarter.exe`.
 Need for Speed Unbound: mody działają tylko w Windows. Klucz do gry pobiera się ze strony Nexus Mods, a grę wybiera w oknie Frosty przy każdym starcie. Folder `ModData` z połączonymi modami zostaje w grze, dopóki się go nie usunie; bez Frosty gra go nie czyta.
 Resident Evil: mody w postaci plików `.pak` trzeba na razie wgrać ręcznie.
+The Last of Us Part I: szczegóły niżej.
 
 Profile są w `crates/core/profiles`. Własny profil (plik `.toml` w tym samym formacie)
 wczytuje opcja `--profiles FOLDER`.
+
+### Skrypty Wiedźmina 3
+
+Gdy kilka modów zmienia ten sam plik `.ws`, gra wczytuje tylko jeden z nich. Program porównuje każdy z oryginałem
+z `content/content0/scripts` i składa zmiany w `mods/mod0000_NotVanilla`, który gra wczytuje przed innymi modami.
+Bierze pod uwagę też mody dodane ręcznie i kolejność z `mods.settings`.
+
+- Zmiany w tym samym miejscu albo w sąsiednich liniach to konflikt. Działa wtedy wersja ważniejszego moda,
+  a „Gra nie działa” wymienia pliki i mody. Program nie zgaduje, bo zły skrypt zatrzymuje całą grę.
+- Skrypty połączone już programem Script Merger zostawia w spokoju.
+- Po aktualizacji gry, zmianie modów albo ich wyłączeniu pliki powstają od nowa lub znikają. Ręczne poprawki
+  trafiają wtedy do `.modnet/saved`.
+- Mod napisany do starszej wersji gry może cofać jej nowsze zmiany, tak samo jak bez łączenia.
+- Plików w archiwach (`.bundle`), np. XML, program nie łączy.
+
+Łączenie sprawdzono na prawdziwych skryptach gry, ale nie w uruchomionej grze.
+
+### The Last of Us Part I
+
+Opisy modów każą usuwać `bin.psarc` albo rozpakowywać kilkanaście gigabajtów archiwów. Program tego nie robi.
+Instaluje loader [Endure and Survive](https://github.com/mwith77/Endure-and-Survive), a podmiany (`bin/dc1`, `actor97`,
+`pak68.txt` itd.) układa w `Mods/Loose Files/<mod>`. Loader nakłada je przy starcie, a archiwa gry zostają nietknięte.
+
+- Archiwa `.psarc` i wtyczki `.asi` trafiają do `Mods`. Filmy (`.bk2`) i nagrania z `speech1` i `tts1` gra czyta prosto
+  z dysku, więc te pliki program podmienia i zachowuje oryginał.
+- Autor loadera sprawdzał go z wersją gry 1.1.5.0 ze Steama. W 1.0.1.0 nie ma funkcji, której loader używa do podmian
+  i archiwów, więc przy starszej grze program ostrzega, że mod może się nie wczytać.
+- Mody z całym folderem `bin` pochodzą z konkretnej wersji gry i po jej aktualizacji mogą psuć grę. Gdy ten sam plik
+  zmienia kilka modów, wygrywa późniejszy na liście `Mods/Endure and Survive - Universal Mod Loader/loadorder.txt`.
+- Mody w postaci zmienionego `tlou-i.exe`, instalatora, zapisów albo `screeninfo.cfg` program pomija.
+
+Rozkładanie plików sprawdzono na spisach zawartości 192 modów z Nexus Mods, ale nie w uruchomionej grze.
 
 ### Archiwa IMG
 
@@ -208,8 +257,20 @@ w Twojej grze.
 Na prawdziwych plikach sprawdzono GTA IV; formaty starszych części tylko na archiwach zbudowanych w testach.
 Nowe auto, które nie podmienia istniejącego, wymaga jeszcze ręcznych wpisów w plikach gry.
 
-Archiwa **RPF** (GTA V, RDR 2) nie są edytowane, więc dodawanie aut do GTA V, które wymaga zmiany `dlclist.xml`
-w `update.rpf`, nie działa.
+### Nowe auta w GTA V
+
+Auto dodawane jako osobny dodatek (`dlc.rpf`) trafia do `update/x64/dlcpacks`. Gra wczyta je dopiero, gdy jest
+na liście `dlclist.xml`, a ta leży w zaszyfrowanym `update.rpf`. Program nie zmienia archiwów RPF. Zapisuje pełną
+listę obok, a podaje ją grze wtyczka [RageOpenV](https://github.com/Chiheb-Bacha/RageOpenV), instalowana z ASI Loaderem.
+
+- Lista powstaje z folderów dodatków gry i modów. Po aktualizacji gry otwórz NotVanilla przed graniem, bo nowe
+  dodatki Rockstar też muszą się na niej znaleźć.
+- Listę przygotowaną samodzielnie program tylko uzupełnia, a po usunięciu moda zabiera swoje wpisy.
+- RageOpenV zastępuje OpenIV.asi i OpenRPF.asi; nie mogą działać razem.
+- W launcherze Rockstar trzeba wyłączyć BattlEye. Przy wielu dodatkach gra może potrzebować większych limitów (`gameconfig`).
+- Podmiany plików wewnątrz RPF (np. `.yft` zamiast auta z gry) nadal trzeba robić w OpenIV.
+
+Kolejność wpisów porównano z prawdziwymi listami obu wersji gry, ale samej gry nie uruchamiano.
 
 ## Mody z internetu
 
@@ -229,6 +290,7 @@ programów `.exe`, ustawień gracza ani plików innych gier.
 - Gdy archiwum ma warianty, pomiń zbędny: `--exclude "FOLDER"`, albo wybierz jeden: `--from "FOLDER"`.
 - Kreator dla własnego profilu gry wymaga sekcji `[layout]` w jej profilu (wzór: `half-life.toml`),
   a wyszukiwarka dodatkowo `gamebanana_id` lub `nexus`. Dodatki opisuje sekcja `[[addons]]` (wzór: `cyberpunk2077.toml`).
+  Gry, w których loader nakłada pliki z osobnego folderu moda, opisuje `[layout.overrides]` (wzór: `tlou1.toml`).
 
 ## Paczka moda
 

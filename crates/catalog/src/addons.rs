@@ -91,6 +91,13 @@ impl GitHub {
             http: Http::new("GitHub"),
         }
     }
+
+    /// Numer najnowszego wydania w repozytorium `repo`; wersje próbne się nie liczą.
+    pub fn latest_version(&self, repo: &str) -> Result<Version> {
+        let url = format!("https://api.github.com/repos/{repo}/releases/latest");
+        let release = self.http.json(&url, &[])?;
+        Ok(version_of(release["tag_name"].as_str().unwrap_or_default()))
+    }
 }
 
 impl AddonSource for GitHub {

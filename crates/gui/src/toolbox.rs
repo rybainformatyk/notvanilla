@@ -385,6 +385,9 @@ fn create_shortcut(
 
 /// Uruchomienie ze skrótu: ustawia mody i włącza grę bez otwierania okna.
 /// `None`, gdy program ma się otworzyć normalnie.
+///
+/// Skrót zawsze zaczyna się od `--play`. W innym miejscu to słowo mogłoby pochodzić z linku
+/// na stronie internetowej, a wtedy obcy wybierałby program do uruchomienia.
 pub fn launch_from_args(
     profiles: &modnet_core::Profiles,
     arguments: &[String],
@@ -393,6 +396,9 @@ pub fn launch_from_args(
         let at = arguments.iter().position(|a| a == name)?;
         arguments.get(at + 1)
     };
+    if arguments.first()? != "--play" {
+        return None;
+    }
     let id = value("--play")?;
     Some((|| {
         let profile = profiles.get(id).ok_or("nieznana gra w skrócie")?;
@@ -446,6 +452,8 @@ mod tests {
         let profiles = Profiles::builtin().unwrap();
         assert!(launch_from_args(&profiles, &[]).is_none());
         let launch = arguments(&game, true);
+        let link = ["--link".to_owned(), "nxm://x".to_owned()];
+        assert!(launch_from_args(&profiles, &[&link[..], &launch[..]].concat()).is_none());
         let error = launch_from_args(&profiles, &launch).unwrap().unwrap_err();
         assert_eq!(error, "nie znaleziono pliku gry");
     }

@@ -112,6 +112,18 @@ impl Engine {
             self.sync_bindings(),
             self.remove_leftovers(),
             self.sync_frosty(),
+            self.sync_scripts(),
+            self.sync_dlclist(),
+        ];
+        results.into_iter().collect()
+    }
+
+    /// Poprawia pliki, które psuje sama gra: przy zapisie ustawień i po aktualizacji.
+    pub fn refresh(&self) -> Result<()> {
+        let results = [
+            self.sync_bindings(),
+            self.sync_scripts(),
+            self.sync_dlclist(),
         ];
         results.into_iter().collect()
     }

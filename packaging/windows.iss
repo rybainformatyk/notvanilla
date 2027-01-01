@@ -42,4 +42,9 @@ Name: "{autoprograms}\{#Name}"; Filename: "{app}\notvanilla.exe"
 Name: "{autodesktop}\{#Name}"; Filename: "{app}\notvanilla.exe"; Tasks: desktopicon
 
 [Run]
+; Program sam zapisuje w rejestrze, że otwiera linki. Innego menedżera modów nie zastępuje.
+Filename: "{app}\notvanilla.exe"; Parameters: "--links on"; Flags: runhidden
 Filename: "{app}\notvanilla.exe"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "{app}\notvanilla.exe"; Parameters: "--links off"; Flags: runhidden; RunOnceId: "Linki"

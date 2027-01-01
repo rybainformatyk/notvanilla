@@ -9,13 +9,14 @@ use std::time::{Duration, Instant};
 
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
+use modnet_catalog::nexus::FileLink;
 use modnet_catalog::{
     Account, AddonRelease, AddonSource, Catalog, Details, Entry, Error, GameRef, NexusService,
     Page, RemoteFile, Requirement, Sort,
 };
 use modnet_core::Profiles;
 use modnet_core::profile::Addon;
-use modnet_gui::{App, Game, Services, Settings, theme};
+use modnet_gui::{App, Game, Services, Settings, links, theme};
 use modnet_net::{Config, Network, PeerOptions};
 use relay::Relay;
 use tempfile::TempDir;
@@ -641,7 +642,7 @@ fn single_mod_can_be_switched_off_and_given_priority() {
         ui.click("Zainstaluj");
     }
     assert_eq!(ui.pistol(), "2");
-    assert!(ui.sees("część plików przykrywa inny mod"));
+    assert!(ui.sees("część plików przykrywa: drugi"));
     ui.screenshot("20-pierwszenstwo");
     ui.click("Daj pierwszeństwo: pierwszy");
     assert_eq!(ui.pistol(), "1");
@@ -951,7 +952,11 @@ impl Catalog for FakeNexus {
             scanned: Some(true),
             is_main,
         };
-        Ok(vec![file(NEXUS_FILE, true), file("inny kolor.zip", false)])
+        // Drugi plik ma nazwę w nowym zapisie, bez rozszerzenia.
+        Ok(vec![
+            file(NEXUS_FILE, true),
+            file("inny kolor 77 1.0", false),
+        ])
     }
 
     fn requirements(&self, _: &Entry) -> modnet_catalog::Result<Vec<Requirement>> {
@@ -997,6 +1002,20 @@ impl NexusService for FakeNexus {
             premium: key == "premium",
         })
     }
+
+    fn linked(
+        &self,
+        game: &GameRef,
+        link: &FileLink,
+    ) -> modnet_catalog::Result<(Entry, RemoteFile)> {
+        assert_eq!(game.nexus.as_ref().unwrap().domain, link.domain);
+        // Przepustka z linku działa także bez konta Premium.
+        *self.0.lock().unwrap() = Some("premium".into());
+        let entry = self.browse(game, "", Sort::Newest, 1)?.entries.remove(0);
+        let mut file = self.files(&entry)?.remove(0);
+        file.name = "Nowe auta 77 1.0".into();
+        Ok((entry, file))
+    }
 }
 
 fn cyberpunk(broken: bool) -> Ui {
@@ -1040,6 +1059,67 @@ fn nexus_mod_installs_itself_with_addons_after_browser_download() {
     ui.click("Aktualizacje");
     assert!(ui.sees("Nie znaleziono nowszych wersji."));
     ui.screenshot("33-moje-z-dodatkami");
+}
+
+const NXM: &str = "nxm://cyberpunk2077/mods/77/files/5?key=abc&expires=1790000000&user_id=1";
+
+#[test]
+fn button_on_the_nexus_page_installs_the_mod_after_consent() {
+    let mut ui = cyberpunk(false);
+    // Bez klucza API serwis nie pozwala pobrać pliku, więc program prosi o klucz.
+    assert!(ui.harness.state_mut().open_link(NXM));
+    ui.settle();
+    assert!(ui.sees("wpisz niżej klucz API"));
+    ui.screenshot("35-link-bez-klucza");
+    let label = "Osobisty klucz API (opcjonalnie)";
+    ui.harness.get_by_label_contains(label).focus();
+    ui.harness.step();
+    ui.harness.get_by_label_contains(label).type_text("darmowy");
+    ui.harness.step();
+    ui.click("Zapisz");
+
+    assert!(ui.harness.state_mut().open_link(NXM));
+    ui.settle();
+    assert!(ui.sees("Nowe auta"));
+    let installed = ui.dir.path().join("gra/archive/pc/mod/auta.xl");
+    assert!(
+        !installed.exists(),
+        "obca strona nie może sama niczego instalować"
+    );
+    ui.screenshot("36-link-zgoda");
+    ui.click_last("Zainstaluj");
+    assert!(ui.sees("Zainstalowano: Nowe auta"));
+    assert!(installed.is_file());
+
+    let other = NXM.replace("cyberpunk2077", "witcher3");
+    assert!(ui.harness.state_mut().open_link(&other));
+    ui.settle();
+    assert!(ui.sees("której nie ma na liście: The Witcher 3"));
+    assert!(
+        !ui.harness
+            .state_mut()
+            .open_link("nxm://cyberpunk2077/mods/77")
+    );
+}
+
+#[test]
+fn open_window_takes_links_from_the_browser() {
+    let dir = tempfile::tempdir().unwrap();
+    let inbox = dir.path().join("dane");
+    let services = Services {
+        links: Some(inbox.clone()),
+        ..Services::default()
+    };
+    let mut ui = Ui::with_services(dir, services);
+    let link = [NXM.replace("cyberpunk2077", "stardewvalley")];
+    let start = Instant::now();
+    while !links::forward(&inbox, &link) {
+        std::thread::sleep(Duration::from_millis(20));
+        assert!(start.elapsed() < Duration::from_secs(10));
+    }
+    ui.wait_for("której nie ma na liście: Stardew Valley");
+    assert!(links::forward(&inbox, &["nxm://zepsuty".to_owned()]));
+    ui.wait_for("Ten link jest uszkodzony");
 }
 
 #[test]
@@ -1624,6 +1704,63 @@ fn speaks_english_and_has_a_light_theme() {
     let saved = Settings::load_from(&ui.dir.path().join("gui.json"));
     assert!(saved.light);
     modnet_gui::lang::set(Default::default());
+}
+
+/// Okno z włączoną siecią, czyli z najdłuższym menu, i z podanym najnowszym wydaniem.
+fn with_release(version: &str, check: bool) -> Ui {
+    let dir = tempfile::tempdir().unwrap();
+    let mut settings = Settings::load_from(&dir.path().join("gui.json"));
+    settings.check_updates = check;
+    settings.save().unwrap();
+    let version = semver::Version::parse(version).unwrap();
+    let network = Network::new(
+        dir.path().join("siec"),
+        dir.path().join("nostr.key"),
+        Config::default(),
+        PeerOptions::default(),
+    );
+    let services = Services {
+        catalog: Some(Arc::new(FakeCatalog)),
+        network: Some(Arc::new(network)),
+        release: Some(Arc::new(move || Some(version.clone()))),
+        ..Services::default()
+    };
+    Ui::with_services(dir, services)
+}
+
+#[test]
+fn tells_about_new_release_of_the_program() {
+    let mut ui = with_release("99.1.0", true);
+    assert!(ui.sees("Nowa wersja 99.1.0"));
+    ui.screenshot("83-nowa-wersja");
+    for (width, name) in [
+        (1010.0, "84-nowa-wersja-1010"),
+        (820.0, "85-nowa-wersja-820"),
+    ] {
+        ui.harness.set_size(egui::vec2(width, 560.0));
+        ui.settle();
+        ui.screenshot(name);
+        let end = ui.harness.get_by_label("Narzędzia").rect().right();
+        let game = ui.harness.get_by_label("Gra: Half-Life").rect();
+        assert!(end < game.left(), "menu nachodzi na wybór gry: {width}");
+        let button = ui.harness.get_by_label("Nowa wersja 99.1.0").rect();
+        assert!(game.right() < button.left());
+    }
+
+    assert!(!with_release(env!("CARGO_PKG_VERSION"), true).sees("Nowa wersja"));
+    assert!(!with_release("0.0.1", true).sees("Nowa wersja"));
+    assert!(!with_release("99.1.0", false).sees("Nowa wersja"));
+}
+
+#[test]
+fn explains_lost_settings_after_loading_the_game() {
+    let dir = tempfile::tempdir().unwrap();
+    write(&dir.path().join("gui.json"), "{ucięty plik");
+    let mut ui = Ui::with_services(dir, Services::default());
+    assert!(ui.sees("Plik ustawień był uszkodzony"));
+    assert!(ui.sees("Nie masz jeszcze modów"), "gra też się wczytała");
+    ui.screenshot("86-uszkodzone-ustawienia");
+    assert!(ui.dir.path().join("gui.uszkodzony.json").exists());
 }
 
 #[test]

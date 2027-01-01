@@ -126,6 +126,39 @@ impl Engine {
                 fix: Fix::None,
             });
         }
+        let conflicts = self.script_merges().conflicts;
+        if !conflicts.is_empty() {
+            let lines = conflicts.iter().map(|script| {
+                let lost = script.lost.join(", ");
+                format!("{}: {} zamiast {lost}", script.file, script.winner)
+            });
+            found.push(Finding {
+                level: Level::Problem,
+                title: format!(
+                    "Skrypty, których nie udało się połączyć: {}",
+                    conflicts.len()
+                ),
+                text: "Mody zmieniają w nich te same miejsca, więc działa tylko jeden z nich. \
+                       Wyłącz któryś albo połącz pliki ręcznie programem Script Merger."
+                    .into(),
+                details: lines.take(20).collect(),
+                fix: Fix::None,
+            });
+        }
+        for addon in &self.profile.addons {
+            let active = self.state.mods.contains_key(&addon.id) && self.state.is_active(&addon.id);
+            for rival in addon.rivals(&self.root).filter(|_| active) {
+                found.push(Finding {
+                    level: Level::Problem,
+                    title: format!("{} nie działa razem z {rival}", addon.name),
+                    text: "Oba programy zmieniają w grze to samo, więc może się zamykać. \
+                           Usuń jeden z nich."
+                        .into(),
+                    details: Vec::new(),
+                    fix: Fix::None,
+                });
+            }
+        }
         if self.game_changed() {
             let names = self.fragile_mods();
             found.push(Finding {

@@ -3,6 +3,7 @@ name = "Grand Theft Auto V Enhanced"
 steam_app_id = 3240220
 gamebanana_id = 4745
 nexus = { domain = "gta5enhanced", id = 7627 }
+loader_addon = "dodatek.asi-loader"
 saves = ["{documents}/Rockstar Games/GTAV Enhanced/Profiles"]
 exe = ["GTA5_Enhanced.exe"]
 # Oryginalne archiwa zostają nietknięte; podmiany idą do folderu mods/.
@@ -11,11 +12,47 @@ loaders = ["dinput8.dll", "dsound.dll", "xinput1_4.dll"]
 code_dirs = ["scripts", "plugins"]
 online_warning = "GTA Online z aktywnymi modami grozi banem. Przed grą online uruchom: nv off"
 
+# Oryginalna lista dodatków jest w update.rpf. RageOpenV podaje grze ten plik zamiast niej.
+[dlclist]
+file = "newmods/common/data/dlclist.xml"
+dirs = ["update/x64/dlcpacks", "mods/update/x64/dlcpacks", "newmods/dlcpacks"]
+pack = "dlc.rpf"
+fixed = [
+    "platform:/dlcPacks/mpBeach/", "platform:/dlcPacks/mpBusiness/",
+    "platform:/dlcPacks/mpChristmas/", "platform:/dlcPacks/mpValentines/",
+    "platform:/dlcPacks/mpBusiness2/", "platform:/dlcPacks/mpHipster/",
+    "platform:/dlcPacks/mpIndependence/", "platform:/dlcPacks/mpPilot/",
+    "platform:/dlcPacks/spUpgrade/", "platform:/dlcPacks/mpLTS/",
+]
+order = [
+    "mpheist", "mppatchesng", "patchday1ng", "patchday2ng", "mpchristmas2", "patchday2bng",
+    "patchday3ng", "patchday4ng", "mpluxe", "patchday5ng", "mpluxe2", "patchday6ng", "mpreplay",
+    "patchday7ng", "mplowrider", "mphalloween", "patchday8ng", "mpapartment", "mpxmas_604490",
+    "mplowrider2", "mpjanuary2016", "mpvalentines2", "patchday9ng", "mpexecutive", "patchday10ng",
+    "mpstunt", "patchday11ng", "mpimportexport", "mpbiker", "patchday12ng", "patchday13ng",
+    "mpspecialraces", "mpgunrunning", "mpairraces", "mpsmuggler", "mpchristmas2017", "mpassault",
+    "mpbattle", "patchday14ng", "patchday15ng", "patchday16ng", "patchday17ng", "patchday18ng",
+    "patchday19ng", "patchday20ng", "mpchristmas2018", "patchday21ng", "mpvinewood",
+    "patchday22ng", "mpheist3", "mpsum", "patchday23ng", "mpheist4", "patchday24ng", "mptuner",
+    "patchday25ng", "mpsecurity", "patchday26ng", "mpg9ec", "patchdayg9ecng", "mpsum2",
+    "patchday27ng", "mpsum2_g9ec", "patchday27g9ecng", "mpchristmas3", "mpchristmas3_g9ec",
+    "patchday28ng", "patchday28g9ecng", "mp2023_01", "patch2023_01", "patch2023_01_g9ec",
+    "mp2023_01_g9ec", "mp2023_02", "patch2023_02", "mp2023_02_g9ec", "mp2024_01",
+    "mp2024_01_g9ec", "patch2024_01", "patch2024_01_g9ec", "mp2024_02", "mp2024_02_g9ec",
+    "patch2024_02", "mp2025_01", "mp2025_01_g9ec", "patch2025_01",
+]
+
 [layout]
 content_dirs = ["scripts", "plugins", "mods", "update", "menyooStuff", "lemonui"]
 # Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
 reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
 root_extensions = ["asi", "dll", "ini"]
+
+# Nowe auto to folder z plikiem dlc.rpf, czasem spakowany bez folderu.
+[[layout.mod_folders]]
+contains = "dlc.rpf"
+dir = "update/x64/dlcpacks"
+pack = true
 
 [layout.extensions]
 cs = "scripts"
@@ -28,9 +65,44 @@ note = "Skrypty .NET wymagają ScriptHookVDotNet, którego nie ma w grze."
 
 [[layout.frameworks]]
 dir = "update/x64/dlcpacks"
-note = "Nowy dodatek trzeba jeszcze dopisać do pliku dlclist.xml w update.rpf, np. programem OpenIV. NotVanilla nie zmienia archiwów RPF."
+addon = "dodatek.rageopenv"
+note = "Nowe dodatki wczytuje RageOpenV."
+
+[[layout.frameworks]]
+dir = "update/x64/dlcpacks"
+note = "Dodatek trafi na listę gry sam. W launcherze Rockstar wyłącz BattlEye, bo blokuje mody. Przy wielu dodatkach gra może też potrzebować większych limitów (gameconfig)."
 
 [[layout.frameworks]]
 dir = "mods"
-file = "OpenIV.asi"
-note = "Folder mods działa tylko z wtyczką OpenIV.asi albo OpenRPF, której nie ma w grze."
+addon = "dodatek.rageopenv"
+instead = ["OpenIV.asi", "OpenRPF.asi"]
+note = "Podmiany z folderu mods wczytuje RageOpenV, OpenIV.asi albo OpenRPF.asi."
+
+# Enhanced nie wczytuje dinput8.dll, więc ten sam plik dostaje inną nazwę.
+[[addons]]
+id = "dodatek.asi-loader"
+name = "Ultimate ASI Loader"
+file = "xinput1_4.dll"
+marker = "dinput8.dll"
+files = [{ from = "dinput8.dll", to = "xinput1_4.dll" }]
+github = "ThirteenAG/Ultimate-ASI-Loader"
+asset = "Ultimate-ASI-Loader-NoPDB_x64.zip"
+known = { tag = "v10.1.4", file = "Ultimate-ASI-Loader-NoPDB_x64.zip", size = 958931, sha256 = "d16e0fccf13b92c07baf41ef5b3394a085a03027f07186a1fc44085c574ca461" }
+page = "https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases"
+license = "MIT"
+
+[[addons]]
+id = "dodatek.rageopenv"
+name = "RageOpenV"
+file = "RageOpenV.asi"
+marker = "RageOpenV.asi"
+files = [{ from = "RageOpenV.asi" }]
+github = "Chiheb-Bacha/RageOpenV"
+asset = "RageOpenV.zip"
+known = { tag = "v1.0", file = "RageOpenV.zip", size = 121759, sha256 = "c39d574caa9db4462b20110e87a8229e48deeb2819883800c8e54f1c6c80548c" }
+page = "https://github.com/Chiheb-Bacha/RageOpenV/releases"
+license = "GPL-3.0"
+requires = ["dodatek.asi-loader"]
+conflicts = ["OpenIV.asi", "OpenRPF.asi"]
+# Autor prosi, żeby nie rozdawać zbudowanych plików.
+no_copies = true

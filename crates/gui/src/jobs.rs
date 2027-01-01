@@ -1,5 +1,6 @@
 //! Operacje na plikach, wykonywane poza wątkiem okna.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Display;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -8,8 +9,10 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Instant, SystemTime};
 
-use modnet_catalog::nexus::{ID_PREFIX, separate_extra};
-use modnet_catalog::{AddonSource, Catalog, Entry, GameRef, RemoteFile, install_addon};
+use modnet_catalog::nexus::{FileLink, ID_PREFIX, is_titled, separate_extra};
+use modnet_catalog::{
+    AddonSource, Catalog, Entry, GameRef, NexusService, RemoteFile, install_addon,
+};
 use modnet_net::Publication;
 
 use modnet_core::addon::is_addon;
@@ -17,6 +20,7 @@ use modnet_core::config::ConfigFile;
 use modnet_core::creator::{self, Details, Draft};
 use modnet_core::engine::DriftedFile;
 use modnet_core::profile::Addon;
+use modnet_core::scripts::ScriptMerges;
 use modnet_core::state::{InstalledMod, State};
 use modnet_core::{
     Contents, Engine, Error, GameProfile, InstallOptions, Package, Preview, RelPath, Result,
@@ -461,7 +465,8 @@ fn text(error: impl Display) -> String {
 
 /// Pliki, które umiemy zainstalować i których serwis nie uznał za groźne.
 pub fn usable(mut files: Vec<RemoteFile>) -> Vec<RemoteFile> {
-    files.retain(|f| f.scanned != Some(false) && is_archive(Path::new(&f.name)));
+    // Nexus Mods nie podaje już rozszerzeń nowych plików; poznamy je dopiero przy pobieraniu.
+    files.retain(|f| f.scanned != Some(false) && (is_archive(Path::new(&f.name)) || is_titled(f)));
     files
 }
 
@@ -557,7 +562,7 @@ pub fn find_updates(
 pub fn get_mod(
     game: &Game,
     catalog: &dyn Catalog,
-    mut entry: Entry,
+    entry: Entry,
     file: Option<RemoteFile>,
     thumbnails: Option<&Path>,
     tools: &Tools,
@@ -568,12 +573,7 @@ pub fn get_mod(
         None => {
             let mut files = usable(catalog.files(&entry).map_err(text)?);
             match files.len() {
-                0 => {
-                    return Err(format!(
-                        "{}: serwis nie ma sprawdzonego pliku ZIP, 7z ani RAR.",
-                        entry.name
-                    ));
-                }
+                0 => return Err(no_file(&entry)),
                 1 => files.remove(0),
                 // Autor wskazał jeden główny plik, a reszta to dodatki.
                 _ if files.iter().filter(|f| f.is_main).count() == 1 => {
@@ -584,6 +584,49 @@ pub fn get_mod(
             }
         }
     };
+    match fetch_mod(game, catalog, entry, file, thumbnails, tools, progress)? {
+        Ok(source) => add_mod(game, source, Vec::new(), tools, progress),
+        Err(step) => Ok(Outcome::Step(step)),
+    }
+}
+
+fn no_file(entry: &Entry) -> String {
+    format!(
+        "{}: serwis nie ma sprawdzonego pliku ZIP, 7z ani RAR.",
+        entry.name
+    )
+}
+
+/// Pobiera plik wskazany linkiem ze strony Nexus Mods.
+///
+/// Link może otworzyć dowolna strona, więc przed instalacją zawsze pytamy o zgodę.
+pub fn get_linked(
+    game: &Game,
+    nexus: &dyn NexusService,
+    link: &FileLink,
+    thumbnails: Option<&Path>,
+    tools: &Tools,
+    progress: &Progress,
+) -> std::result::Result<Outcome, String> {
+    let (entry, file) = nexus.linked(&game.catalog_ref(true), link).map_err(text)?;
+    let file = usable(vec![file]).pop().ok_or_else(|| no_file(&entry))?;
+    let step = match fetch_mod(game, nexus, entry, file, thumbnails, tools, progress)? {
+        Ok(source) => open_mod(game, source, Vec::new()).map_err(text)?,
+        Err(step) => step,
+    };
+    Ok(Outcome::Step(step))
+}
+
+/// Pobiera wybrany plik. Zwraca krok, gdy trzeba go pobrać w przeglądarce.
+fn fetch_mod(
+    game: &Game,
+    catalog: &dyn Catalog,
+    mut entry: Entry,
+    file: RemoteFile,
+    thumbnails: Option<&Path>,
+    tools: &Tools,
+    progress: &Progress,
+) -> std::result::Result<std::result::Result<ModSource, Step>, String> {
     let dir = tempfile::tempdir().map_err(text)?;
     progress.show(&entry.name, 0, file.size);
     let downloaded = catalog.download(&file, dir.path(), &|done| {
@@ -599,7 +642,7 @@ pub fn get_mod(
                 .and_then(|dir| wait::find_file(dir, &file, None))
             else {
                 let wait = Wait::for_mod(entry, file, url, folder);
-                return Ok(Outcome::Step(Step::Wait(Box::new(wait))));
+                return Ok(Err(Step::Wait(Box::new(wait))));
             };
             path
         }
@@ -612,15 +655,14 @@ pub fn get_mod(
         let _ = save_thumbnail(catalog, &entry, dir);
     }
     let (wanted_addons, notes) = requirements(game, catalog, &entry);
-    let source = ModSource {
+    Ok(Ok(ModSource {
         path,
         origin: Some(entry),
         publish: false,
         wanted_addons,
         notes,
         _temp: Some(Arc::new(dir)),
-    };
-    add_mod(game, source, Vec::new(), tools, progress)
+    }))
 }
 
 /// Dzieli wymagania z opisu moda na dodatki, które umiemy zainstalować, i uwagi o reszcie.
@@ -723,8 +765,8 @@ fn is_archive(path: &Path) -> bool {
 pub fn load(game: &Game) -> Result<View> {
     if Engine::is_managed(&game.root) {
         let engine = Engine::open(&game.root, &game.profile)?;
-        // Gra zapisuje ustawienia po swojemu, więc klawisze modów mogły z nich zniknąć.
-        let _ = engine.sync_bindings();
+        // Gra mogła zapisać ustawienia bez klawiszy modów albo dostać nowe dodatki i skrypty.
+        let _ = engine.refresh();
         Ok(view(&engine))
     } else {
         // Samo zajrzenie do gry nie powinno niczego w niej zakładać.
@@ -1038,6 +1080,7 @@ pub fn install(
     }
     let name = step.package.manifest().name.clone();
     progress.show(&name, 1, 1);
+    let scripts = engine.script_merges();
     let options = InstallOptions {
         allow_overwrite: step.overwrite,
     };
@@ -1064,6 +1107,10 @@ pub fn install(
     details.extend(step.extras.details(game));
     details.extend(step.notes);
     details.extend(describe_saved(&saved));
+    let merges = engine.script_merges();
+    if merges != scripts {
+        details.extend(describe_scripts(&merges));
+    }
     if !engine.state().enabled {
         details.push("Mody są teraz wyłączone, więc zadziała po ich włączeniu.".into());
     }
@@ -1072,6 +1119,26 @@ pub fn install(
         details,
         view: view(&engine),
     })
+}
+
+/// Co stało się ze skryptami, które zmienia kilka modów.
+fn describe_scripts(merges: &ScriptMerges) -> Vec<String> {
+    let mut lines = Vec::new();
+    if !merges.merged.is_empty() {
+        let files = merges.merged.join(", ");
+        lines.push(format!(
+            "Połączone zmiany kilku modów w skryptach: {files}."
+        ));
+    }
+    lines.extend(merges.conflicts.iter().map(|script| {
+        format!(
+            "W skrypcie {} działają tylko zmiany {}, bo {} zmienia te same miejsca.",
+            script.file,
+            script.winner,
+            script.lost.join(", ")
+        )
+    }));
+    lines
 }
 
 /// Dodatek do pobrania ręcznie i powód, jeśli automatyczne pobieranie zawiodło.
@@ -1316,14 +1383,29 @@ pub fn raise(game: &Game, id: &str, name: &str) -> Result<Outcome> {
     })
 }
 
-/// Czy część plików moda jest przykryta przez inne włączone mody.
-pub fn is_covered(state: &State, id: &str) -> bool {
-    state.files.values().any(|record| {
-        record.layers.iter().any(|layer| layer.mod_id == id)
-            && state
-                .covering_layer(record)
-                .is_some_and(|top| top.mod_id != id)
-    })
+/// Liczba plików każdego moda i to, które włączone mody przykrywają ich część.
+pub fn mod_files(state: &State) -> BTreeMap<&str, ModFiles<'_>> {
+    let mut mods: BTreeMap<&str, ModFiles> = BTreeMap::new();
+    for record in state.files.values() {
+        let top = state.covering_layer(record).map(|top| top.mod_id.as_str());
+        for layer in &record.layers {
+            let files = mods.entry(&layer.mod_id).or_default();
+            files.count += 1;
+            if let Some(top) = top.filter(|top| *top != layer.mod_id) {
+                let name = state.mods.get(top).map_or(top, |entry| &entry.name);
+                files.covered_by.insert(name);
+            }
+        }
+    }
+    mods
+}
+
+/// Pliki jednego moda.
+#[derive(Default)]
+pub struct ModFiles<'a> {
+    pub count: usize,
+    /// Nazwy włączonych modów, które przykrywają część tych plików.
+    pub covered_by: BTreeSet<&'a str>,
 }
 
 pub fn check(game: &Game) -> Result<Outcome> {

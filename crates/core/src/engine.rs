@@ -77,6 +77,14 @@ impl Preview {
                 names.join(", ")
             ));
         }
+        for addon in self.addons.iter().filter_map(|id| profile.addon(id)) {
+            notes.extend(addon.rivals(root).map(|rival| {
+                format!(
+                    "{} nie działa razem z {rival}. Przed uruchomieniem gry usuń ten plik.",
+                    addon.name
+                )
+            }));
+        }
         if cfg!(target_os = "linux") && !self.proxy_dlls.is_empty() {
             let overrides: Vec<String> = self
                 .proxy_dlls
@@ -292,7 +300,7 @@ impl Engine {
                 wanted.extend(self.profile.imports_of(&code).cloned());
             }
         }
-        self.missing_addons(&self.profile.addons_for(&files, &wanted), &[])
+        self.missing_addons(&self.profile.addons_for(&files, &wanted, &self.root), &[])
     }
 
     /// Dodatki z `needed`, których nie ma ani w grze, ani wśród włączonych modów.
@@ -322,8 +330,13 @@ impl Engine {
             installed || path.find_in(&self.root).is_some()
         };
         let ready = |addon: &Addon| {
-            let is_loader = self.profile.loader_addon.as_ref() == Some(&addon.id);
-            present(&addon.file) || is_loader && self.profile.loaders.iter().any(present)
+            // Dowolny loader ASI wystarczy, chyba że mody potrzebują właśnie tego programu.
+            let loaders = &self.profile.loaders;
+            let is_loader = self.profile.loader_addon.as_ref() == Some(&addon.id)
+                && loaders
+                    .iter()
+                    .any(|loader| loader.key() == addon.file.key());
+            present(&addon.file) || is_loader && loaders.iter().any(present)
         };
         let missing = needed.iter().filter(|addon| !ready(addon));
         missing.map(|addon| addon.id.clone()).collect()
@@ -722,7 +735,9 @@ impl Engine {
                 || path.find_in(&self.root).is_some()
         };
         let loaders = &self.profile.loaders;
-        let needed = self.profile.addons_for(&targets, package.wanted_addons());
+        let needed = self
+            .profile
+            .addons_for(&targets, package.wanted_addons(), &self.root);
         let addons = self.missing_addons(&needed, &targets);
         let relies_on = needed
             .iter()

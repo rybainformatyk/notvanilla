@@ -11,6 +11,7 @@ use std::fs;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 
+use modnet_catalog::nexus::{FileLink, is_titled};
 use modnet_catalog::{
     AddonSource, Catalog, Checksum, Entry, Error, GameBanana, GameRef, GitHub, Nexus, NexusService,
     Sort, install_addon,
@@ -383,4 +384,34 @@ fn adult_mods_need_consent() {
         (1..=6).map(|number| page(number).entries.len()).sum()
     };
     assert!(count(true) > count(false));
+}
+
+#[test]
+#[ignore = "wymaga internetu"]
+fn file_link_leads_to_the_right_file() {
+    let profiles = Profiles::builtin().unwrap();
+    let profile = profiles.get("witcher3").unwrap();
+    let game = GameRef {
+        id: profile.id.clone(),
+        gamebanana: None,
+        nexus: profile.nexus.clone(),
+        adult: false,
+    };
+    let nexus = Nexus::new(None);
+    let entry = nexus
+        .browse(&game, "", Sort::Newest, 1)
+        .unwrap()
+        .entries
+        .remove(0);
+    let file = nexus.files(&entry).unwrap().remove(0);
+    println!("{}: {}", entry.name, file.name);
+    assert!(is_titled(&file) || file.name.contains('.'), "{}", file.name);
+    let (page, id) = file.url.rsplit_once("?tab=files&file_id=").unwrap();
+    let path = page.strip_prefix("https://www.nexusmods.com/").unwrap();
+    let link = format!("nxm://{path}/files/{id}?key=abc&expires=1&user_id=1");
+    let link = FileLink::parse(&link).unwrap();
+    assert_eq!(nexus.linked(&game, &link).unwrap(), (entry, file.clone()));
+    // Zmyślona przepustka i brak klucza: serwis nie może dać pliku.
+    let result = nexus.download(&file, Path::new("."), &|_| true);
+    assert!(matches!(result, Err(Error::NeedsBrowser(_))));
 }

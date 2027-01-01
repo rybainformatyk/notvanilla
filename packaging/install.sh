@@ -38,6 +38,6 @@ install -Dm755 -t "$bin" "$programs/nv" "$programs/notvanilla"
 install -Dm644 "$png" "$icon"
 mkdir -p "$(dirname "$desktop")"
 # Pełna ścieżka, bo ~/.local/bin nie zawsze jest w PATH menu.
-sed "s|^Exec=.*|Exec=\"$bin/notvanilla\"|" "$here/notvanilla.desktop" > "$desktop"
+sed "s|^Exec=notvanilla|Exec=\"$bin/notvanilla\"|" "$here/notvanilla.desktop" > "$desktop"
 refresh_menu
 echo "Gotowe. Znajdziesz NotVanilla w menu aplikacji."

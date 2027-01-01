@@ -36,6 +36,17 @@ pub struct Settings {
     pub nexus_key: Option<String>,
     #[serde(skip)]
     file: Option<PathBuf>,
+    /// Dlaczego zamiast zapisanych ustawień są domyślne.
+    #[serde(skip)]
+    pub problem: Option<LoadProblem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LoadProblem {
+    /// Plik był uszkodzony i leży teraz pod tą ścieżką.
+    Damaged(PathBuf),
+    /// Pliku nie dało się odczytać. Zostaje nietknięty, więc zmiany nie będą zapisywane.
+    Unreadable(PathBuf),
 }
 
 impl Default for Settings {
@@ -53,6 +64,7 @@ impl Default for Settings {
             network: NetworkSettings::default(),
             nexus_key: None,
             file: None,
+            problem: None,
         }
     }
 }
@@ -109,13 +121,27 @@ impl Settings {
         config_dir().map_or_else(Self::default, |dir| Self::load_from(&dir.join("gui.json")))
     }
 
-    /// Brak pliku albo uszkodzony plik oznacza ustawienia domyślne.
+    /// Brak pliku oznacza ustawienia domyślne. Uszkodzony plik też, ale zostaje jego kopia,
+    /// bo najbliższy zapis skasowałby klucze, listę gier i mody odłożone na później.
     pub fn load_from(file: &Path) -> Self {
-        let mut settings: Self = fs::read(file)
-            .ok()
-            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
-            .unwrap_or_default();
-        settings.file = Some(file.to_path_buf());
+        let loaded = match fs::read(file) {
+            Ok(bytes) => serde_json::from_slice(&bytes).map_err(|_| {
+                let backup = file.with_extension("uszkodzony.json");
+                match fs::rename(file, &backup) {
+                    Ok(()) => LoadProblem::Damaged(backup),
+                    Err(_) => LoadProblem::Unreadable(file.to_path_buf()),
+                }
+            }),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Self::default()),
+            Err(_) => Err(LoadProblem::Unreadable(file.to_path_buf())),
+        };
+        let mut settings = loaded.unwrap_or_else(|problem| Self {
+            problem: Some(problem),
+            ..Self::default()
+        });
+        if !matches!(settings.problem, Some(LoadProblem::Unreadable(_))) {
+            settings.file = Some(file.to_path_buf());
+        }
         settings
     }
 
@@ -127,6 +153,8 @@ impl Settings {
         fs::create_dir_all(dir)?;
         let mut temp = tempfile::NamedTempFile::new_in(dir)?;
         temp.write_all(&serde_json::to_vec_pretty(self)?)?;
+        // Bez tego po zaniku zasilania mógłby zostać pusty plik.
+        temp.as_file().sync_all()?;
         temp.persist(file)?;
         Ok(())
     }
@@ -198,6 +226,37 @@ fn parse_downloads(text: &str, home: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn damaged_settings_are_kept_aside() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("gui.json");
+        assert_eq!(Settings::load_from(&file).problem, None);
+
+        let damaged = "{\"nexus_key\": \"klucz\", ";
+        fs::write(&file, damaged).unwrap();
+        let settings = Settings::load_from(&file);
+        let backup = dir.path().join("gui.uszkodzony.json");
+        assert_eq!(settings.problem, Some(LoadProblem::Damaged(backup.clone())));
+        settings.save().unwrap();
+        assert_eq!(fs::read_to_string(&backup).unwrap(), damaged);
+        assert_eq!(Settings::load_from(&file).problem, None);
+    }
+
+    #[test]
+    fn unreadable_settings_are_not_overwritten() {
+        let dir = tempfile::tempdir().unwrap();
+        // Folderu nie da się odczytać jak pliku w żadnym systemie.
+        let file = dir.path().join("gui.json");
+        fs::create_dir(&file).unwrap();
+        let settings = Settings::load_from(&file);
+        assert_eq!(
+            settings.problem,
+            Some(LoadProblem::Unreadable(file.clone()))
+        );
+        settings.save().unwrap();
+        assert!(file.is_dir());
+    }
 
     #[test]
     fn reads_download_folder() {

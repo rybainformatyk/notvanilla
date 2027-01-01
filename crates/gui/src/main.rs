@@ -4,11 +4,17 @@ use std::process::ExitCode;
 
 use egui::ViewportBuilder;
 use modnet_core::{Profiles, Result};
-use modnet_gui::{App, Services, Settings, lang, launch_from_args, theme};
+use modnet_gui::{
+    App, Services, Settings, data_dir, lang, launch_from_args, links, protocol, theme,
+};
 
 struct Window(App);
 
 impl eframe::App for Window {
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.0.background(ctx);
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.0.show(ui);
     }
@@ -19,6 +25,18 @@ fn main() -> ExitCode {
         .skip(1)
         .map(|argument| argument.to_string_lossy().into_owned())
         .collect();
+    // Uruchamia to instalator, więc błąd nie może otworzyć okna, na którym by stanął.
+    if let Some(result) = protocol::run_from_args(&arguments) {
+        return if result.is_ok() {
+            ExitCode::SUCCESS
+        } else {
+            ExitCode::FAILURE
+        };
+    }
+    let links = links::from_args(&arguments);
+    if !links.is_empty() && data_dir().is_some_and(|dir| links::forward(&dir, &links)) {
+        return ExitCode::SUCCESS;
+    }
     let settings = Settings::load();
     lang::set(settings.language);
     let profiles = match Profiles::builtin() {
@@ -31,7 +49,8 @@ fn main() -> ExitCode {
             Err(error) => fail(&error),
         };
     }
-    let app = load_app(profiles, settings, &arguments);
+    protocol::repair();
+    let app = load_app(profiles, settings, &links);
     let result = app.map_err(|e| e.to_string()).and_then(|app| {
         eframe::run_native(
             "NotVanilla",
@@ -60,10 +79,10 @@ fn fail(error: &str) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn load_app(profiles: Profiles, settings: Settings, arguments: &[String]) -> Result<App> {
+fn load_app(profiles: Profiles, settings: Settings, links: &[String]) -> Result<App> {
     let mut app = App::new(profiles, settings, Services::online());
-    for argument in arguments {
-        app.open_link(argument);
+    for link in links {
+        app.open_link(link);
     }
     Ok(app)
 }

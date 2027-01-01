@@ -19,7 +19,17 @@ extensions = ["xml"]
 [bindings]
 file = "{documents}/The Witcher 3/input.settings"
 dir = "mods"
-suffix = "input.settings"
+names = ["*input.settings", "*input.settings*.txt", "*input*settings.txt"]
+
+# Z kilku wersji jednego skryptu gra bierze tylko pierwszą, więc zmiany modów trzeba złożyć.
+[scripts]
+base = "content/content0/scripts"
+dir = "mods"
+prefix = "mod"
+inside = "content/scripts"
+merged = "mod0000_NotVanilla"
+ignore = ["mod0000_MergedFiles"]
+order = "{documents}/The Witcher 3/mods.settings"
 
 [layout]
 content_dirs = ["mods", "dlc", "bin"]
@@ -40,8 +50,3 @@ dir = "dlc"
 [[layout.frameworks]]
 dir = "mods"
 note = "Wersja Remastered (5.x) może nie wczytać modów sprzed września 2026. Sprawdź w opisie moda, czy ją obsługuje."
-
-[[layout.frameworks]]
-dir = "mods"
-extensions = ["ws"]
-note = "Ten mod zmienia skrypty gry. Gdy dwa mody zmieniają ten sam skrypt, trzeba je połączyć programem Script Merger."

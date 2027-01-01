@@ -1,0 +1,94 @@
+id = "tlou1"
+name = "The Last of Us Part I"
+steam_app_id = 1888930
+nexus = { domain = "thelastofuspart1", id = 5248 }
+loader_addon = "dodatek.endure-and-survive"
+# Drugi program jest dla procesorów bez AVX2.
+exe = ["tlou-i.exe", "tlou-i-l.exe"]
+saves = ["{home}/Saved Games/The Last of Us Part I/users"]
+protected = ["build/pc/main/*.psarc"]
+loaders = ["winmm.dll"]
+code_dirs = ["Mods"]
+log_dirs = ["{game}/Mods/Endure and Survive - Universal Mod Loader"]
+
+[layout]
+content_dirs = ["Mods", "reshade-shaders"]
+# Mapy i tekstury silnika Source bywają w katalogu wrzucone do złej gry.
+reject_extensions = ["vmt", "vtf", "vpk", "vmf", "bsp", "wad"]
+# Opis moda dla programu Fluffy Mod Manager.
+skip = ["modinfo.ini"]
+root_extensions = ["dll", "ini", "conf", "addon64"]
+
+# Gra trzyma dane w archiwach. Loader nakłada na nie pliki z własnego folderu każdego moda,
+# więc nie trzeba usuwać ani rozpakowywać bin.psarc, jak każą opisy starszych modów.
+[layout.overrides]
+base = "build/pc/main"
+dir = "Mods/Loose Files"
+dirs = ["actor97", "bin/dc1", "boot1", "fonts", "movie1", "soundbank4", "speech1", "text2", "tts1"]
+files = ["pak68.txt"]
+# Filmy i nagrania gra czyta prosto z dysku, więc loader ich nie nałoży.
+direct = ["bk2", "bik", "psarc"]
+
+[layout.overrides.extensions]
+pak = "actor97"
+
+# Pozostałe archiwa loader dołącza do gry w całości.
+[layout.overrides.mounted]
+psarc = "Mods"
+
+[layout.own_folder]
+dir = "Mods"
+extensions = ["asi"]
+whole = true
+
+[[layout.frameworks]]
+dir = "Mods"
+file = "endure_and_survive.asi"
+addon = "dodatek.endure-and-survive"
+note = "Ten mod wymaga loadera Endure and Survive, którego nie ma w grze."
+
+# W wydaniu 1.0.1 nie ma funkcji gry, przez którą loader dołącza archiwa i podmiany;
+# jego autor sprawdzał wersję 1.1.5.
+[[layout.frameworks]]
+dir = "Mods/Loose Files"
+before = { exe = "tlou-i.exe", version = "1.1.5" }
+note = "Masz starszą wersję gry niż 1.1.5, z którą sprawdzono loader. Ten mod może się nie wczytać, dopóki nie zaktualizujesz gry."
+
+[[layout.frameworks]]
+dir = "Mods"
+extensions = ["psarc"]
+before = { exe = "tlou-i.exe", version = "1.1.5" }
+note = "Masz starszą wersję gry niż 1.1.5, z którą sprawdzono loader. Ten mod może się nie wczytać, dopóki nie zaktualizujesz gry."
+
+[[layout.frameworks]]
+extensions = ["menupage"]
+file = "Mods/Mod Menu Framework/mod_menu_framework.dll"
+addon = "dodatek.mod-menu-framework"
+note = "Ten mod wymaga Mod Menu Framework, którego nie ma w grze."
+
+[[addons]]
+id = "dodatek.endure-and-survive"
+name = "Endure and Survive"
+file = "endure_and_survive.asi"
+marker = "endure_and_survive.asi"
+github = "mwith77/Endure-and-Survive"
+asset = "Endure.and.Survive*Part.I.zip"
+known = { tag = "v2.0.0", file = "Endure.and.Survive.-.Universal.Mod.Loader.v2.0.0.Part.I.zip", size = 644780, sha256 = "b8335becb7d829f405c657c3ad798e4eb7a68014b3cf7f170d88a4a654dd2ff2" }
+page = "https://github.com/mwith77/Endure-and-Survive/releases"
+license = "MIT"
+nexus_mod = 226
+# Poprzednia wersja tego samego loadera pod starą nazwą.
+conflicts = ["tlou_plugin_loader.asi"]
+
+[[addons]]
+id = "dodatek.mod-menu-framework"
+name = "Mod Menu Framework"
+file = "Mods/Mod Menu Framework/mod_menu_framework.dll"
+marker = "Mods/Mod Menu Framework/mod_menu_framework.dll"
+github = "mwith77/Mod-Menu-Framework"
+asset = "Mod.Menu.Framework*Part.I.zip"
+known = { tag = "v1.3.0", file = "Mod.Menu.Framework.v1.3.0.Part.I.zip", size = 350939, sha256 = "25f0d4dec359c71e0706ae64ee57e992e3577be9df183410be68a3dfa82d1a07" }
+page = "https://github.com/mwith77/Mod-Menu-Framework/releases"
+license = "MIT"
+requires = ["dodatek.endure-and-survive"]
+nexus_mod = 227

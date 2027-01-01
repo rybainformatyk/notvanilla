@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use semver::Version;
 use serde::Deserialize;
 
 use crate::bits;
@@ -13,7 +14,7 @@ use crate::manifest::{FileRule, is_valid_id};
 use crate::places;
 use crate::relpath::RelPath;
 
-const BUILTIN: [&str; 27] = [
+const BUILTIN: [&str; 28] = [
     include_str!("../profiles/gta3.toml"),
     include_str!("../profiles/gtavc.toml"),
     include_str!("../profiles/gtasa.toml"),
@@ -41,6 +42,7 @@ const BUILTIN: [&str; 27] = [
     include_str!("../profiles/schedule1.toml"),
     include_str!("../profiles/gothic2.toml"),
     include_str!("../profiles/nfs-unbound.toml"),
+    include_str!("../profiles/tlou1.toml"),
 ];
 
 #[derive(Debug, Clone, Deserialize)]
@@ -97,6 +99,12 @@ pub struct GameProfile {
     /// Plik sterowania gry, do którego mody dopisują swoje klawisze.
     #[serde(default)]
     pub bindings: Option<Bindings>,
+    /// Skrypty gry, które trzeba połączyć, gdy zmienia je kilka modów.
+    #[serde(default)]
+    pub scripts: Option<Scripts>,
+    /// Lista dodatków, na której musi być każdy dodany samochód.
+    #[serde(default)]
+    pub dlclist: Option<DlcList>,
     /// Pliki gry potrzebne loaderowi pod inną nazwą.
     #[serde(default)]
     pub copies: Vec<CopyRule>,
@@ -163,6 +171,9 @@ pub struct Addon {
     /// Autor nie pozwala rozdawać kopii, więc pobieramy ją wyłącznie od niego.
     #[serde(default)]
     pub no_copies: bool,
+    /// Pliki programów, z którymi ten dodatek nie może działać jednocześnie.
+    #[serde(default)]
+    pub conflicts: Vec<RelPath>,
 }
 
 /// Plik z listą wtyczek, np. `plugins.txt` w grach Bethesdy.
@@ -224,8 +235,55 @@ pub struct Bindings {
     pub file: String,
     /// Folder gry z modami.
     pub dir: RelPath,
-    /// Końcówka nazwy pliku z klawiszami.
-    pub suffix: String,
+    /// Wzorce nazw plików z klawiszami, małymi literami; `*` to dowolny ciąg znaków.
+    pub names: Vec<String>,
+}
+
+impl Bindings {
+    /// Czy to nazwa pliku z klawiszami.
+    pub(crate) fn matches(&self, name: &str) -> bool {
+        let name = name.to_lowercase();
+        self.names
+            .iter()
+            .any(|pattern| matches_name(pattern, &name))
+    }
+}
+
+/// Skrypty, z których gra wczytuje tylko wersję pierwszego moda.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scripts {
+    /// Folder z oryginalnymi skryptami gry.
+    pub base: RelPath,
+    /// Folder z modami i początek nazwy tych, które gra wczytuje.
+    pub dir: RelPath,
+    pub prefix: String,
+    /// Miejsce skryptów wewnątrz moda.
+    pub inside: RelPath,
+    /// Folder na połączone skrypty; alfabetycznie przed innymi modami.
+    pub merged: RelPath,
+    /// Foldery innych programów łączących skrypty; ich pliki mają pierwszeństwo.
+    #[serde(default)]
+    pub ignore: Vec<String>,
+    /// Kolejność modów ustawiona w grze.
+    pub order: String,
+}
+
+/// Lista dodatków, które wczytuje GTA V. Oryginał jest w zaszyfrowanym archiwum, więc
+/// zamiast go zmieniać, podkładamy obok własny plik.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DlcList {
+    /// Plik, który dodatek podstawia za listę z archiwum.
+    pub file: RelPath,
+    /// Foldery z dodatkami gry i modów.
+    pub dirs: Vec<RelPath>,
+    /// Plik, po którym poznajemy folder dodatku.
+    pub pack: RelPath,
+    /// Wpisy dodatków leżących w głównych archiwach gry.
+    pub fixed: Vec<String>,
+    /// Kolejność starszych dodatków Rockstar; nowsze mają w nazwie rok i numer.
+    pub order: Vec<String>,
 }
 
 /// Kopia pliku gry istniejąca tak długo, jak działa mod z plikiem `when`.
@@ -297,6 +355,12 @@ pub struct KnownRelease {
 }
 
 impl Addon {
+    /// Programy obecne w grze, z którymi ten dodatek się wyklucza.
+    pub(crate) fn rivals(&self, root: &Path) -> impl Iterator<Item = &RelPath> {
+        let present = move |path: &&RelPath| path.find_in(root).is_some();
+        self.conflicts.iter().filter(present)
+    }
+
     pub fn matches_asset(&self, name: &str) -> bool {
         let name = name.to_lowercase();
         let unwanted = self.asset_without.as_deref();
@@ -353,6 +417,9 @@ pub struct Layout {
     /// Miejsce, w którym każdy mod ma własny podfolder.
     #[serde(default)]
     pub own_folder: Option<OwnFolder>,
+    /// Pliki danych gry, które loader nakłada z osobnego folderu.
+    #[serde(default)]
+    pub overrides: Option<Overrides>,
     /// Rodzaje plików, które leżą wewnątrz archiwów IMG gry i można je tam podmieniać.
     #[serde(default)]
     pub archive_extensions: Vec<String>,
@@ -415,6 +482,65 @@ pub struct OwnFolder {
     pub whole: bool,
 }
 
+/// Podmiany danych gry bez ruszania jej plików: każdy mod ma swój folder w `dir`,
+/// ułożony tak samo jak `base`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Overrides {
+    pub base: RelPath,
+    pub dir: RelPath,
+    /// Foldery z `base`, po których poznajemy mod bez reszty ścieżki.
+    pub dirs: Vec<RelPath>,
+    /// Pliki leżące wprost w `base`.
+    #[serde(default)]
+    pub files: Vec<RelPath>,
+    /// Folder w `base` dla luźnych plików o danym rozszerzeniu.
+    #[serde(default)]
+    pub extensions: BTreeMap<String, RelPath>,
+    /// Rozszerzenia, których loader nie nakłada; te pliki trafiają wprost do `base`.
+    #[serde(default)]
+    pub direct: Vec<String>,
+    /// Archiwa, które loader dołącza do gry w całości: rozszerzenie i folder.
+    #[serde(default)]
+    pub mounted: BTreeMap<String, RelPath>,
+}
+
+impl Overrides {
+    /// Miejsce pliku wewnątrz `base`, jeśli wynika z jego folderu lub nazwy.
+    pub(crate) fn locate(&self, path: &RelPath) -> Option<RelPath> {
+        below(path, &self.base)
+            .or_else(|| {
+                let mut dirs = self.dirs.iter();
+                dirs.find_map(|dir| Some(dir.join(&below(path, dir)?)))
+            })
+            .or_else(|| self.named(path))
+    }
+
+    fn named(&self, path: &RelPath) -> Option<RelPath> {
+        let name = path.file_name().to_lowercase();
+        self.files.iter().find(|file| file.key() == name).cloned()
+    }
+
+    /// Czy plik wskazuje właśnie na tę grę. Foldery typu `fonts` ma wiele archiwów.
+    pub(crate) fn is_typical(&self, path: &RelPath) -> bool {
+        let ext = extension(path);
+        let mut dirs = self.dirs.iter().filter(|dir| dir.as_str().contains('/'));
+        self.extensions.contains_key(&ext)
+            || self.mounted.contains_key(&ext)
+            || below(path, &self.base).is_some()
+            || dirs.any(|dir| below(path, dir).is_some())
+            || self.named(path).is_some()
+    }
+}
+
+/// Część ścieżki za folderem `known`, gdziekolwiek w niej leży.
+fn below(path: &RelPath, known: &RelPath) -> Option<RelPath> {
+    let (known, inner) = (known.key(), format!("/{}", known.key()));
+    let mut dirs = path.parents();
+    let dir = dirs.find(|dir| dir.key() == known || dir.key().ends_with(&inner))?;
+    path.strip_dir(&dir)
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ModFolder {
@@ -424,6 +550,27 @@ pub struct ModFolder {
     /// Plik lub folder, który musi być w środku.
     pub contains: RelPath,
     pub dir: RelPath,
+    /// Folder to jeden dodatek: bierzemy z niego tylko pliki takie jak `contains`,
+    /// a nazwę, która nic nie mówi, zastępujemy nazwą moda.
+    #[serde(default)]
+    pub pack: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GameVersion {
+    /// Program gry, z którego odczytujemy numer.
+    pub exe: RelPath,
+    pub version: Version,
+}
+
+impl GameVersion {
+    /// Czy zainstalowana gra jest starsza. Nieznana wersja się nie liczy.
+    fn is_newer_than_game(&self, root: &Path) -> bool {
+        let exe = self.exe.find_in(root);
+        exe.and_then(|exe| bits::version_of(&exe))
+            .is_some_and(|installed| installed < self.version)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -438,6 +585,12 @@ pub struct Framework {
     /// Dodatek, który to załatwia; wtedy instalujemy go zamiast pokazywać wskazówkę.
     #[serde(default)]
     pub addon: Option<String>,
+    /// Programy, które robią to samo; gdy któryś jest w grze, dodatek nie jest potrzebny.
+    #[serde(default)]
+    pub instead: Vec<RelPath>,
+    /// Wskazówka dotyczy tylko gry starszej niż podana wersja.
+    #[serde(default)]
+    pub before: Option<GameVersion>,
     /// Plik świadczący o instalacji; brak oznacza, że wskazówka pokazuje się zawsze.
     #[serde(default)]
     pub file: Option<RelPath>,
@@ -494,6 +647,7 @@ impl Layout {
     pub fn framework_notes(&self, files: &[RelPath], root: &Path) -> Vec<&str> {
         self.frameworks_for(files)
             .filter(|f| f.addon.is_none())
+            .filter(|f| f.before.as_ref().is_none_or(|b| b.is_newer_than_game(root)))
             .filter(|f| {
                 f.file.as_ref().is_none_or(|file| {
                     file.find_in(root).is_none() && files.iter().all(|f| f.key() != file.key())
@@ -546,11 +700,13 @@ impl GameProfile {
         let settings = profile.settings.iter().map(|setting| &setting.file);
         let bindings = profile.bindings.iter().map(|rule| &rule.file);
         let frosty = profile.frosty.iter().map(|rule| &rule.file);
+        let scripts = profile.scripts.iter().map(|rule| &rule.order);
         for folder in folders
             .chain(lists)
             .chain(settings)
             .chain(bindings)
             .chain(frosty)
+            .chain(scripts)
         {
             let root = places::ROOTS.iter().find_map(|r| folder.strip_prefix(r));
             if root.is_none_or(|rest| RelPath::parse(rest).is_err()) {
@@ -602,8 +758,9 @@ impl GameProfile {
 
     /// Dodatki potrzebne tym plikom razem z ich własnymi wymaganiami, w kolejności instalacji.
     /// `wanted` to dodatki wymagane z innego powodu, np. według opisu moda.
-    pub fn addons_for(&self, files: &[RelPath], wanted: &[String]) -> Vec<&Addon> {
+    pub fn addons_for(&self, files: &[RelPath], wanted: &[String], root: &Path) -> Vec<&Addon> {
         let frameworks = self.layout.iter().flat_map(|l| l.frameworks_for(files));
+        let frameworks = frameworks.filter(|f| f.instead.iter().all(|p| p.find_in(root).is_none()));
         let asi = files.iter().any(|f| extension(f) == "asi");
         let ids = self
             .loader_addon

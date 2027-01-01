@@ -9,8 +9,10 @@ use std::mem;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::mpsc::Receiver;
 
-use egui::{Context, Ui};
+use egui::{Context, Ui, ViewportCommand};
+use modnet_catalog::nexus::FileLink;
 use modnet_catalog::{
     AddonSource, Catalog, Entry, GameBanana, GitHub, Nexus, NexusService, RemoteFile, SteamCovers,
 };
@@ -20,6 +22,7 @@ use modnet_core::{Profiles, RelPath, discover, steam};
 use modnet_net::{Config, ModList, Network, PeerFirst, PeerOptions};
 
 pub use screens::BOTTOM_SPACE;
+use semver::Version;
 pub use tools::line;
 
 use crate::art::{Art, CoverSource};
@@ -29,11 +32,17 @@ use crate::jobs::{
     self, Extras, Game, Job, ModSource, Outcome, Pending, Progress, SetChange, Step, Tools, Update,
     UpdateSources, Updates, View,
 };
-use crate::settings::{Settings, cache_dir, config_dir, data_dir, downloads_dir};
+use crate::settings::{LoadProblem, Settings, cache_dir, config_dir, data_dir, downloads_dir};
 use crate::task::Task;
 use crate::toolbox::{self, Plan};
 use crate::wait::{Goal, Wait};
-use crate::{lang, theme};
+use crate::{lang, links, theme};
+
+/// Podaje numer najnowszego wydania NotVanilla.
+pub type ReleaseSource = Arc<dyn Fn() -> Option<Version> + Send + Sync>;
+
+const REPOSITORY: &str = "rybainformatyk/notvanilla";
+const RELEASE_PAGE: &str = "https://github.com/rybainformatyk/notvanilla/releases/latest";
 
 /// Skąd aplikacja sama bierze gry i mody. Puste w testach.
 #[derive(Default)]
@@ -58,6 +67,10 @@ pub struct Services {
     pub data: Option<PathBuf>,
     /// Wolno czytać dziennik awarii systemu.
     pub system: bool,
+    /// Nowe wydania samego programu.
+    pub release: Option<ReleaseSource>,
+    /// Folder, przez który kolejne uruchomienia programu podają linki.
+    pub links: Option<PathBuf>,
 }
 
 impl Services {
@@ -83,6 +96,8 @@ impl Services {
             cache: cache_dir(),
             data: data_dir(),
             system: true,
+            release: Some(Arc::new(|| GitHub::new().latest_version(REPOSITORY).ok())),
+            links: data_dir(),
         }
     }
 }
@@ -102,6 +117,8 @@ enum Queued {
     Share(PathBuf),
     /// Mod z katalogu, z wybranym już plikiem albo bez.
     Download(Box<Entry>, Option<RemoteFile>),
+    /// Plik wskazany przyciskiem na stronie Nexus Mods.
+    Link(FileLink),
 }
 
 pub struct App {
@@ -130,6 +147,12 @@ pub struct App {
     updates: Vec<Update>,
     /// Aktualizacje sprawdzane w tle po wczytaniu gry.
     update_scan: Option<Task<Updates>>,
+    links_dir: Option<PathBuf>,
+    links: Option<Receiver<String>>,
+    release: Option<ReleaseSource>,
+    release_scan: Option<Task<Option<Version>>>,
+    /// Wydanie NotVanilla nowsze od uruchomionego.
+    new_version: Option<Version>,
     /// Gry, dla których już to zrobiono, razem z wynikiem.
     checked: HashMap<PathBuf, Vec<Update>>,
     /// Szukany fragment nazwy na liście zainstalowanych.
@@ -256,6 +279,11 @@ impl App {
             details: None,
             updates: Vec::new(),
             update_scan: None,
+            links_dir: services.links,
+            links: None,
+            release: services.release,
+            release_scan: None,
+            new_version: None,
             checked: HashMap::new(),
             filter: String::new(),
             tab: Tab::Start,
@@ -296,6 +324,7 @@ impl App {
         self.is_working()
             || self.local_scan.is_some()
             || self.update_scan.is_some()
+            || self.release_scan.is_some()
             || self.game_scan.is_some()
             || self.details.as_ref().is_some_and(ModDetails::is_busy)
             || (self.tab == Tab::Sharing && self.sharing.is_busy())
@@ -309,10 +338,17 @@ impl App {
             lang::set(self.settings.language);
             theme::set_look(&ctx, self.settings.light);
             self.apply_network(&ctx, false);
+            if let Some(source) = self.release.take_if(|_| self.settings.check_updates) {
+                self.release_scan = Some(Task::spawn(&ctx, move || source()));
+            }
+            let dir = self.links_dir.take();
+            self.links = dir.map(|dir| links::listen(&dir, &ctx));
         }
         self.handle_close(&ctx);
         self.finish_job(&ctx);
         self.finish_scans(&ctx);
+        self.report_settings_problem();
+        self.background(&ctx);
         let mut dropped = ctx.input(|i| -> Vec<PathBuf> {
             let files = i.raw.dropped_files.iter();
             files.map(|f| f.path().to_path_buf()).collect()
@@ -335,6 +371,29 @@ impl App {
         self.start_next(&ctx);
 
         self.screens(ui);
+    }
+
+    /// Mówi, czemu zniknęły ustawienia. Czeka na wczytanie gry, bo komunikat by je wstrzymał.
+    fn report_settings_problem(&mut self) {
+        let ready = self.view.is_some() || (self.games.is_empty() && self.game_scan.is_none());
+        if !ready || self.notice.is_some() {
+            return;
+        }
+        let (text, path) = match self.settings.problem.take() {
+            Some(LoadProblem::Damaged(path)) => (
+                "Plik ustawień był uszkodzony, więc program używa domyślnych. Stary plik został zachowany.",
+                path,
+            ),
+            Some(LoadProblem::Unreadable(path)) => (
+                "Nie udało się odczytać ustawień. Do ponownego uruchomienia programu zmiany nie będą zapisywane.",
+                path,
+            ),
+            None => return,
+        };
+        self.notice = Some(Notice {
+            details: vec![path.display().to_string()],
+            ..Notice::error(text)
+        });
     }
 
     // ---- zadania ----
@@ -556,14 +615,69 @@ impl App {
         }
     }
 
-    /// Otwiera zestaw z linku. Zwraca `false`, gdy to nie jest link do zestawu.
+    /// Otwiera zestaw albo plik z linku. Zwraca `false`, gdy to nie jest żaden z nich.
     pub fn open_link(&mut self, link: &str) -> bool {
-        let list = ModList::from_link(link);
-        let is_link = list.is_some();
-        if is_link {
-            self.wanted_list = list;
+        if let Some(list) = ModList::from_link(link) {
+            self.wanted_list = Some(list);
+        } else if let Some(file) = FileLink::parse(link) {
+            self.queue.push_back(Queued::Link(file));
+        } else {
+            return false;
         }
-        is_link
+        true
+    }
+
+    /// Odbiera linki kliknięte w przeglądarce i pokazuje okno. Zminimalizowane okno się nie
+    /// rysuje, więc trzeba to robić także poza `show`.
+    pub fn background(&mut self, ctx: &Context) {
+        let links: Vec<String> = self.links.iter().flat_map(Receiver::try_iter).collect();
+        for link in links {
+            if !self.open_link(&link) {
+                self.notice = Some(Notice::error(
+                    "Ten link jest uszkodzony albo nieobsługiwany.",
+                ));
+            }
+            ctx.send_viewport_cmd(ViewportCommand::Minimized(false));
+            ctx.send_viewport_cmd(ViewportCommand::Focus);
+        }
+    }
+
+    /// Pobiera plik wskazany linkiem, a wcześniej przełącza okno na właściwą grę.
+    fn get_linked(&mut self, ctx: &Context, link: FileLink) {
+        let fits = |game: &Game| {
+            let nexus = game.profile.nexus.as_ref();
+            nexus.is_some_and(|nexus| nexus.domain == link.domain)
+        };
+        if !self.games.get(self.selected).is_some_and(fits) {
+            if let Some(index) = self.games.iter().position(fits) {
+                self.select_game(index);
+                self.queue.push_front(Queued::Link(link));
+                return;
+            }
+            let mut profiles = self.profiles.iter();
+            let known = profiles
+                .find(|p| p.nexus.as_ref().is_some_and(|n| n.domain == link.domain))
+                .map_or(link.domain, |profile| profile.name.clone());
+            let text = format!("Ten mod jest do gry, której nie ma na liście: {known}");
+            self.notice = Some(Notice::error(text));
+            return;
+        }
+        let Some(nexus) = self.nexus.clone() else {
+            return;
+        };
+        if self.settings.nexus_key.is_none() {
+            self.ask_for_key();
+            return;
+        }
+        let thumbnails = self.thumbnails.clone();
+        self.run_tracked(
+            ctx,
+            "Pobieram mod",
+            Progress::default(),
+            move |game, tools, progress| {
+                jobs::get_linked(game, &*nexus, &link, thumbnails.as_deref(), tools, progress)
+            },
+        );
     }
 
     /// Szuka modów z zestawu, a wcześniej przełącza okno na właściwą grę.
@@ -632,6 +746,11 @@ impl App {
                 self.drop_old_updates();
             }
         }
+        if let Some(result) = self.release_scan.as_ref().and_then(Task::poll) {
+            self.release_scan = None;
+            let current = Version::parse(env!("CARGO_PKG_VERSION")).ok();
+            self.new_version = result.flatten().filter(|v| Some(v) > current.as_ref());
+        }
         if let Some(result) = self.local_scan.as_ref().and_then(Task::poll) {
             self.local_scan = None;
             self.local = result.unwrap_or_default();
@@ -668,6 +787,7 @@ impl App {
                 Some(Queued::File(source)) => self.open_mod(ctx, source, Vec::new()),
                 Some(Queued::Share(path)) => self.share_file(ctx, path),
                 Some(Queued::Download(entry, file)) => self.get_mod(ctx, *entry, file),
+                Some(Queued::Link(link)) => self.get_linked(ctx, link),
                 None => {}
             }
         }
@@ -823,12 +943,12 @@ impl App {
     fn handle_close(&mut self, ctx: &Context) {
         let writing = self.job.as_ref().is_some_and(|job| job.writes);
         if ctx.input(|i| i.viewport().close_requested()) && writing {
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             self.cancel_download();
             self.closing = true;
         } else if self.closing && !writing {
             self.closing = false;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            ctx.send_viewport_cmd(ViewportCommand::Close);
         }
     }
 
